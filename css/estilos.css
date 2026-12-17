@@ -625,3 +625,101 @@ button:focus-visible {
     padding: 1.1rem 1.25rem;
   }
 }
+
+.titulo-grafica-perfil {
+  margin: 0 0 0.5rem;
+  color: var(--color-marino);
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+}
+
+.apoyo-grafica-perfil {
+  margin: 0 0 0.75rem;
+}
+
+.mensaje-grafica-invalida {
+  margin: 0 0 0.75rem;
+  color: var(--color-alerta);
+  font-weight: 700;
+}
+
+.mensaje-grafica-invalida[hidden],
+.contenedor-grafica-svg[hidden],
+.resumen-grafica-perfil[hidden],
+.control-corte[hidden] {
+  display: none;
+}
+
+.contenedor-grafica-svg {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.grafica-perfil-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.grafica-numero-eje {
+  font-size: 17px;
+}
+
+.grafica-titulo-eje {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.grafica-texto-area {
+  fill: var(--color-texto);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.grafica-texto-corte {
+  fill: var(--color-texto);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.resumen-grafica-perfil {
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem;
+  border: 2px solid var(--color-amarillo);
+  border-radius: 0.45rem;
+  background: #FFF9E5;
+  color: var(--color-texto);
+  font-weight: 750;
+  text-align: center;
+}
+
+.control-corte {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.etiqueta-corte {
+  font-weight: 650;
+}
+
+.deslizador-corte {
+  width: 100%;
+  min-height: 2rem;
+  margin: 0;
+  accent-color: var(--color-primario);
+}
+
+.deslizador-corte:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.salida-corte {
+  min-height: 1.6em;
+  color: var(--color-texto);
+  font-variant-numeric: tabular-nums;
+}

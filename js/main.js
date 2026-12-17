@@ -1,3 +1,4 @@
+import { iniciarGrafica } from "./solidos/grafica.js";
 import { iniciarPasos } from "./solidos/pasos.js";
 import { iniciarUI, obtenerEstado } from "./solidos/ui.js";
 
@@ -112,4 +113,5 @@ const raizAplicacion = document.querySelector("#app-solidos");
 if (raizAplicacion) {
   iniciarUI(raizAplicacion);
   iniciarPasos(raizAplicacion, document.querySelector("#panel-integral"), obtenerEstado);
+  iniciarGrafica(raizAplicacion, document.querySelector("#panel-perfil"), obtenerEstado);
 }

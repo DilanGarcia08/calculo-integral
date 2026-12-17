@@ -62,6 +62,52 @@ export function puntosPerfil(id, m, n = 100) {
   });
 }
 
+export function marcasEje(min, max, cantidad = 5) {
+  if (max <= min) {
+    return [min];
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max) ||
+      !Number.isFinite(cantidad) || cantidad <= 0) {
+    throw new RangeError("Los límites y la cantidad de marcas deben ser válidos.");
+  }
+
+  const pasoBruto = (max - min) / cantidad;
+  const ordenMagnitud = Math.floor(Math.log10(pasoBruto));
+  const fraccion = pasoBruto / 10 ** ordenMagnitud;
+  let factorPaso;
+  if (fraccion <= 1) {
+    factorPaso = 1;
+  } else if (fraccion <= 2) {
+    factorPaso = 2;
+  } else if (fraccion <= 5) {
+    factorPaso = 5;
+  } else {
+    factorPaso = 10;
+  }
+
+  const pasoFinal = factorPaso * 10 ** ordenMagnitud;
+  const primerMultiplo = Math.ceil(min / pasoFinal);
+  const ultimoMultiplo = Math.floor(max / pasoFinal);
+  const marcas = [];
+
+  for (let multiplo = primerMultiplo; multiplo <= ultimoMultiplo; multiplo += 1) {
+    const marca = Number((multiplo * pasoFinal).toFixed(10));
+    marcas.push(Object.is(marca, -0) ? 0 : marca);
+  }
+
+  return marcas;
+}
+
+export function maximoPerfil(puntos) {
+  if (!Array.isArray(puntos)) {
+    throw new TypeError("El perfil debe ser un arreglo de puntos.");
+  }
+  if (puntos.length === 0) {
+    return 0;
+  }
+  return puntos.reduce((maximo, punto) => Math.max(maximo, punto.y), -Infinity);
+}
+
 export function parsearNumero(texto) {
   if (typeof texto !== "string") {
     return Number.isFinite(texto) ? texto : Number.NaN;

@@ -5,6 +5,8 @@ import { solidos } from "../js/solidos/definiciones.js";
 import {
   areaTotalSolido,
   formatearNumero,
+  marcasEje,
+  maximoPerfil,
   numeroTex,
   parsearNumero,
   puntosPerfil,
@@ -123,6 +125,31 @@ test("validarMedidas informa la medida y el rango que no se cumple", () => {
 test("formatearNumero usa coma decimal y dos decimales por defecto", () => {
   assert.equal(formatearNumero(37.699), "37,70");
   assert.equal(formatearNumero(0.5), "0,50");
+});
+
+test("marcasEje usa incrementos legibles y cubre los intervalos solicitados", () => {
+  assert.deepEqual(marcasEje(0, 10, 5), [0, 2, 4, 6, 8, 10]);
+  assert.deepEqual(marcasEje(0, 4, 4), [0, 1, 2, 3, 4]);
+  assert.deepEqual(marcasEje(-3, 3, 6), [-3, -2, -1, 0, 1, 2, 3]);
+  assert.deepEqual(marcasEje(0, 28.27, 5), [0, 10, 20]);
+  assert.deepEqual(marcasEje(4, 4), [4]);
+});
+
+test("maximoPerfil obtiene máximos de cilindro y esfera y cero para perfil vacío", () => {
+  const perfilCilindro = puntosPerfil("cilindro", { r: 2, h: 5 });
+  const perfilEsfera = puntosPerfil("esfera", { r: 3 });
+  assert.ok(Math.abs(maximoPerfil(perfilCilindro) - 4 * Math.PI) <= 1e-9);
+  assert.ok(Math.abs(maximoPerfil(perfilEsfera) - 9 * Math.PI) <= 1e-9);
+  assert.equal(maximoPerfil([]), 0);
+});
+
+test("formaPerfil clasifica las curvas de cada sólido", () => {
+  assert.equal(solidos.cubo.formaPerfil, "constante");
+  assert.equal(solidos.ortoedro.formaPerfil, "constante");
+  assert.equal(solidos.cilindro.formaPerfil, "constante");
+  assert.equal(solidos.cono.formaPerfil, "parabola-creciente");
+  assert.equal(solidos.piramide.formaPerfil, "parabola-creciente");
+  assert.equal(solidos.esfera.formaPerfil, "parabola-invertida");
 });
 
 test("numeroTex conserva hasta dos decimales y usa coma decimal de KaTeX", () => {

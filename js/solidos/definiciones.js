@@ -12,6 +12,7 @@ export function numeroTex(valor) {
 export const solidos = {
   cubo: {
     nombre: "Cubo",
+    formaPerfil: "constante",
     medidas: [{ id: "a", etiqueta: "Lado", simbolo: "a" }],
     valoresIniciales: { a: 3 },
     limites: (m) => [0, m.a],
@@ -57,6 +58,7 @@ export const solidos = {
   },
   ortoedro: {
     nombre: "Ortoedro",
+    formaPerfil: "constante",
     medidas: [
       { id: "a", etiqueta: "Largo", simbolo: "a" },
       { id: "b", etiqueta: "Ancho", simbolo: "b" },
@@ -106,6 +108,7 @@ export const solidos = {
   },
   cilindro: {
     nombre: "Cilindro",
+    formaPerfil: "constante",
     medidas: [
       { id: "r", etiqueta: "Radio", simbolo: "r" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }
@@ -154,6 +157,7 @@ export const solidos = {
   },
   cono: {
     nombre: "Cono",
+    formaPerfil: "parabola-creciente",
     medidas: [
       { id: "r", etiqueta: "Radio", simbolo: "r" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }
@@ -205,6 +209,7 @@ export const solidos = {
   },
   esfera: {
     nombre: "Esfera",
+    formaPerfil: "parabola-invertida",
     medidas: [{ id: "r", etiqueta: "Radio", simbolo: "r" }],
     valoresIniciales: { r: 3 },
     limites: (m) => [-m.r, m.r],
@@ -250,6 +255,7 @@ export const solidos = {
   },
   piramide: {
     nombre: "Pirámide cuadrangular",
+    formaPerfil: "parabola-creciente",
     medidas: [
       { id: "a", etiqueta: "Lado de la base", simbolo: "a" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }

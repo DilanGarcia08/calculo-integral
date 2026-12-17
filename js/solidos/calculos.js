@@ -1,4 +1,6 @@
-import { RANGO_CAMPO, solidos } from "./definiciones.js";
+import { RANGO_CAMPO, numeroTex, solidos } from "./definiciones.js";
+
+export { numeroTex };
 
 function obtenerSolido(id) {
   const solido = solidos[id];

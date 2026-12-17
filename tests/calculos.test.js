@@ -4,6 +4,7 @@ import { solidos } from "../js/solidos/definiciones.js";
 import {
   areaTotalSolido,
   formatearNumero,
+  numeroTex,
   parsearNumero,
   puntosPerfil,
   validarMedidas,
@@ -122,3 +123,29 @@ test("formatearNumero usa coma decimal y dos decimales por defecto", () => {
   assert.equal(formatearNumero(37.699), "37,70");
   assert.equal(formatearNumero(0.5), "0,50");
 });
+
+test("numeroTex conserva hasta dos decimales y usa coma decimal de KaTeX", () => {
+  assert.equal(numeroTex(3.5), "3{,}5");
+  assert.equal(numeroTex(3), "3");
+  assert.equal(numeroTex(2.25), "2{,}25");
+});
+
+for (const [id, solido] of Object.entries(solidos)) {
+  test(`fórmulas sustituidas no vacías con las medidas: ${solido.nombre}`, () => {
+    const reemplazoVolumen = solido.reemplazoVolumen(solido.valoresIniciales);
+    const reemplazoArea = solido.reemplazoArea(solido.valoresIniciales);
+    const formulas = `${reemplazoVolumen} ${reemplazoArea}`;
+
+    assert.ok(reemplazoVolumen.trim().length > 0);
+    assert.ok(reemplazoArea.trim().length > 0);
+    for (const valor of Object.values(solido.valoresIniciales)) {
+      assert.ok(formulas.includes(numeroTex(valor)));
+    }
+    if (id === "cono") {
+      assert.ok(reemplazoArea.includes(numeroTex(5)));
+    }
+    if (id === "piramide") {
+      assert.ok(reemplazoArea.includes(numeroTex(Math.sqrt(13))));
+    }
+  });
+}

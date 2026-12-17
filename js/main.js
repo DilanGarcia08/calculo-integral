@@ -1,3 +1,5 @@
+import { iniciarUI } from "./solidos/ui.js";
+
 const secciones = [...document.querySelectorAll("main section[data-seccion]")];
 const menuEnlaces = document.querySelector("#menu-enlaces");
 const tablaContenido = document.querySelector(".tabla-contenido");
@@ -103,4 +105,9 @@ if (typeof consultaEscritorio.addEventListener === "function") {
   consultaEscritorio.addEventListener("change", actualizarDisposicionMenu);
 } else {
   consultaEscritorio.addListener(actualizarDisposicionMenu);
+}
+
+const raizAplicacion = document.querySelector("#app-solidos");
+if (raizAplicacion) {
+  iniciarUI(raizAplicacion);
 }

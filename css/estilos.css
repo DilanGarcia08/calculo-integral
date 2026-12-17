@@ -280,3 +280,247 @@ button:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.introduccion-aplicacion {
+  margin: 0 0 1.25rem;
+}
+
+.solidos-app {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.selector-solido {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.boton-solido,
+.pestana-solido {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--color-primario);
+  border-radius: 0.4rem;
+  background: #FFFFFF;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.boton-solido[aria-pressed="true"] {
+  background: var(--color-primario);
+  color: #FFFFFF;
+}
+
+.boton-solido:hover,
+.pestana-solido:hover {
+  border-color: var(--color-marino);
+}
+
+.solidos-paneles-principales {
+  display: grid;
+  gap: 1rem;
+}
+
+.bloque-medidas,
+.resultados-solido {
+  min-width: 0;
+}
+
+.titulo-bloque {
+  margin: 0 0 0.75rem;
+  color: var(--color-marino);
+  font-size: 1.15rem;
+}
+
+.lista-medidas,
+.resultados-solido {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.control-medida,
+.tarjeta-resultado {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.5rem;
+  background: #FFFFFF;
+}
+
+.control-medida {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.etiqueta-medida {
+  font-weight: 650;
+}
+
+.campo-medida {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #6C757D;
+  border-radius: 0.35rem;
+  background: #FFFFFF;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.campo-medida:focus-visible,
+.deslizador-medida:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.campo-medida[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.deslizador-medida {
+  width: 100%;
+  min-height: 2rem;
+  margin: 0;
+  accent-color: var(--color-primario);
+}
+
+.mensaje-error {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.mensaje-error[hidden] {
+  display: none;
+}
+
+.tarjeta-resultado h4 {
+  margin: 0 0 0.45rem;
+  color: var(--color-marino);
+  font-size: 1.05rem;
+}
+
+.formula-resultado,
+.reemplazo-resultado {
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--color-texto);
+}
+
+.formula-resultado {
+  margin-block: 0.4rem;
+}
+
+.reemplazo-resultado {
+  color: #454B52;
+}
+
+.valor-resultado {
+  margin: 0.6rem 0 0;
+  color: var(--color-primario);
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.nota-area-total {
+  margin: 0.75rem 0 0;
+  color: #454B52;
+}
+
+.vistas-solido {
+  min-width: 0;
+}
+
+.pestanas-solido {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  border-bottom: 2px solid var(--color-bordes);
+}
+
+.pestana-solido {
+  padding-inline: 0.35rem;
+  border-color: var(--color-bordes);
+  border-bottom: 4px solid transparent;
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: #EEF2F7;
+  color: var(--color-texto);
+  font-size: 0.9rem;
+}
+
+.pestana-solido[aria-selected="true"] {
+  border-color: var(--color-primario);
+  border-bottom-color: var(--color-amarillo);
+  background: #FFFFFF;
+  color: var(--color-marino);
+}
+
+.pestana-solido:focus-visible {
+  outline-color: var(--color-primario);
+  outline-offset: 2px;
+}
+
+.panel-vista {
+  min-width: 0;
+  min-height: 15rem;
+  padding: 1rem;
+  border: 1px solid var(--color-bordes);
+  border-top: 0;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: #FFFFFF;
+}
+
+.panel-vista[hidden] {
+  display: none;
+}
+
+.panel-vista:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.dibujo-solido {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  max-height: 18rem;
+  margin-inline: auto;
+}
+
+.svg-medida {
+  fill: var(--color-texto);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.texto-provisional {
+  margin: 0;
+  color: #454B52;
+}
+
+@media (min-width: 48rem) {
+  .selector-solido {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .solidos-paneles-principales {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .selector-solido {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .control-medida,
+  .tarjeta-resultado {
+    padding: 1.1rem;
+  }
+}

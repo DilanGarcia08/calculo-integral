@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Proyecto final de Cálculo Integral de la Universidad del Pacífico.">
   <title>Cálculo Integral</title>
+  <link rel="stylesheet" href="libs/katex/katex.min.css">
   <link rel="stylesheet" href="css/estilos.css">
+  <script src="libs/katex/katex.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -54,7 +56,11 @@
 
     <section class="seccion" id="aplicacion" data-seccion>
       <h2>Aplicación práctica: área y volumen de sólidos</h2>
-      <p class="texto-preparacion">Contenido en preparación</p>
+      <p class="introduccion-aplicacion">
+        El volumen de un sólido es la integral del área de sus secciones transversales: V = ∫ A(x) dx.<br>
+        Elige un sólido y cambia sus medidas.
+      </p>
+      <div id="app-solidos"></div>
     </section>
   </main>
 

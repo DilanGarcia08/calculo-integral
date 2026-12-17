@@ -1,4 +1,5 @@
-import { iniciarUI } from "./solidos/ui.js";
+import { iniciarPasos } from "./solidos/pasos.js";
+import { iniciarUI, obtenerEstado } from "./solidos/ui.js";
 
 const secciones = [...document.querySelectorAll("main section[data-seccion]")];
 const menuEnlaces = document.querySelector("#menu-enlaces");
@@ -110,4 +111,5 @@ if (typeof consultaEscritorio.addEventListener === "function") {
 const raizAplicacion = document.querySelector("#app-solidos");
 if (raizAplicacion) {
   iniciarUI(raizAplicacion);
+  iniciarPasos(raizAplicacion, document.querySelector("#panel-integral"), obtenerEstado);
 }

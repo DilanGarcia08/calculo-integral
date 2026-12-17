@@ -369,9 +369,7 @@ export function iniciarUI(raiz) {
 
   const panelSolido = paneles.get("solido");
   const panelPerfil = paneles.get("perfil");
-  const panelIntegral = paneles.get("integral");
   panelPerfil.append(crearElemento(documento, "p", "texto-provisional", "Se agrega en la Parte 4C"));
-  panelIntegral.append(crearElemento(documento, "p", "texto-provisional", "Se agrega en la Parte 4D"));
   vistas.prepend(listaPestañas);
   raiz.append(vistas);
 

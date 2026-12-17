@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import katex from "katex";
 import { solidos } from "../js/solidos/definiciones.js";
 import {
   areaTotalSolido,
@@ -146,6 +147,43 @@ for (const [id, solido] of Object.entries(solidos)) {
     }
     if (id === "piramide") {
       assert.ok(reemplazoArea.includes(numeroTex(Math.sqrt(13))));
+    }
+  });
+}
+
+const titulosPasos = [
+  "1. Planteamiento",
+  "2. Sección transversal A(x)",
+  "3. Sustitución en la integral",
+  "4. Antiderivada",
+  "5. Evaluación de los límites",
+  "6. Resultado"
+];
+
+for (const [id, solido] of Object.entries(solidos)) {
+  test(`seis pasos simbólicos completos: ${solido.nombre}`, () => {
+    assert.equal(solido.pasos.length, 6);
+    assert.deepEqual(solido.pasos.map((paso) => paso.titulo), titulosPasos);
+    for (const paso of solido.pasos) {
+      assert.ok(paso.texto.trim().length > 0);
+      assert.ok(paso.tex.trim().length > 0);
+    }
+
+    const texPlanteamiento = solido.pasos[0].tex;
+    if (id === "esfera") {
+      assert.ok(texPlanteamiento.includes("-r"));
+      assert.ok(texPlanteamiento.includes("r"));
+    } else if (id === "cubo") {
+      assert.ok(texPlanteamiento.includes("a"));
+    } else {
+      assert.ok(texPlanteamiento.includes("h"));
+    }
+    assert.ok(solido.pasos[5].tex.includes("V="));
+  });
+
+  test(`fórmulas KaTeX válidas en los pasos: ${solido.nombre}`, () => {
+    for (const paso of solido.pasos) {
+      assert.doesNotThrow(() => katex.renderToString(paso.tex, { throwOnError: true }));
     }
   });
 }

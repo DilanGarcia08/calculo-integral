@@ -21,7 +21,39 @@ export const solidos = {
     formulaVolumen: "V=a^3",
     formulaArea: "S=6a^2",
     reemplazoVolumen: (m) => `V=${numeroTex(m.a)}^3`,
-    reemplazoArea: (m) => `S=6\\cdot ${numeroTex(m.a)}^2`
+    reemplazoArea: (m) => `S=6\\cdot ${numeroTex(m.a)}^2`,
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = 0 a x = a.",
+        tex: String.raw`V=\int_0^{a} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "Todas las secciones son cuadrados de lado a: el área no depende de x.",
+        tex: String.raw`A(x)=a^2`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_0^{a}a^2\,dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "Como A es constante, su antiderivada es A·x.",
+        tex: String.raw`V=\left[a^2 x\right]_0^{a}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=a^2\cdot a-a^2\cdot 0`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=a^3`
+      }
+    ]
   },
   ortoedro: {
     nombre: "Ortoedro",
@@ -38,7 +70,39 @@ export const solidos = {
     formulaVolumen: "V=abh",
     formulaArea: "S=2(ab+ah+bh)",
     reemplazoVolumen: (m) => `V=${numeroTex(m.a)}\\cdot ${numeroTex(m.b)}\\cdot ${numeroTex(m.h)}`,
-    reemplazoArea: (m) => `S=2\\left(${numeroTex(m.a)}\\cdot ${numeroTex(m.b)}+${numeroTex(m.a)}\\cdot ${numeroTex(m.h)}+${numeroTex(m.b)}\\cdot ${numeroTex(m.h)}\\right)`
+    reemplazoArea: (m) => `S=2\\left(${numeroTex(m.a)}\\cdot ${numeroTex(m.b)}+${numeroTex(m.a)}\\cdot ${numeroTex(m.h)}+${numeroTex(m.b)}\\cdot ${numeroTex(m.h)}\\right)`,
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = 0 a x = h.",
+        tex: String.raw`V=\int_0^{h} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "Todas las secciones son rectángulos de a por b: el área no depende de x.",
+        tex: String.raw`A(x)=a\,b`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_0^{h}a\,b\,dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "Como A es constante, su antiderivada es A·x.",
+        tex: String.raw`V=\left[a\,b\,x\right]_0^{h}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=a\,b\,h-a\,b\cdot 0`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=a\,b\,h`
+      }
+    ]
   },
   cilindro: {
     nombre: "Cilindro",
@@ -54,7 +118,39 @@ export const solidos = {
     formulaVolumen: "V=\\pi r^2h",
     formulaArea: "S=2\\pi r(r+h)",
     reemplazoVolumen: (m) => `V=\\pi\\cdot ${numeroTex(m.r)}^2\\cdot ${numeroTex(m.h)}`,
-    reemplazoArea: (m) => `S=2\\pi\\cdot ${numeroTex(m.r)}\\,(${numeroTex(m.r)}+${numeroTex(m.h)})`
+    reemplazoArea: (m) => `S=2\\pi\\cdot ${numeroTex(m.r)}\\,(${numeroTex(m.r)}+${numeroTex(m.h)})`,
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = 0 a x = h.",
+        tex: String.raw`V=\int_0^{h} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "Todas las secciones son círculos del mismo radio r: el área no depende de x.",
+        tex: String.raw`A(x)=\pi r^2`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_0^{h}\pi r^2\,dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "Como A es constante, su antiderivada es A·x.",
+        tex: String.raw`V=\left[\pi r^2 x\right]_0^{h}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=\pi r^2 h-\pi r^2\cdot 0`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=\pi r^2 h`
+      }
+    ]
   },
   cono: {
     nombre: "Cono",
@@ -73,7 +169,39 @@ export const solidos = {
     reemplazoArea: (m) => {
       const generatriz = numeroTex(Math.sqrt(m.r ** 2 + m.h ** 2));
       return `S=\\pi\\cdot ${numeroTex(m.r)}\\,(${numeroTex(m.r)}+${generatriz})`;
-    }
+    },
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = 0 a x = h.",
+        tex: String.raw`V=\int_0^{h} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "Por semejanza de triángulos, el radio de la sección a la altura x es rx/h (x se mide desde el vértice).",
+        tex: String.raw`A(x)=\pi\left(\dfrac{r x}{h}\right)^2=\dfrac{\pi r^2}{h^2}x^2`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_0^{h}\dfrac{\pi r^2}{h^2}x^2\,dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "Se saca la constante y la antiderivada de x² es x³/3.",
+        tex: String.raw`V=\dfrac{\pi r^2}{h^2}\left[\dfrac{x^3}{3}\right]_0^{h}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=\dfrac{\pi r^2}{h^2}\cdot\dfrac{h^3}{3}`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=\dfrac{\pi r^2 h}{3}`
+      }
+    ]
   },
   esfera: {
     nombre: "Esfera",
@@ -86,7 +214,39 @@ export const solidos = {
     formulaVolumen: "V=\\dfrac{4\\pi r^3}{3}",
     formulaArea: "S=4\\pi r^2",
     reemplazoVolumen: (m) => `V=\\dfrac{4\\pi\\cdot ${numeroTex(m.r)}^3}{3}`,
-    reemplazoArea: (m) => `S=4\\pi\\cdot ${numeroTex(m.r)}^2`
+    reemplazoArea: (m) => `S=4\\pi\\cdot ${numeroTex(m.r)}^2`,
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = −r a x = r, con x medido desde el centro.",
+        tex: String.raw`V=\int_{-r}^{r} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "Por Pitágoras, el radio de la sección a distancia x del centro es √(r² − x²).",
+        tex: String.raw`A(x)=\pi\left(r^2-x^2\right)`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_{-r}^{r}\pi\left(r^2-x^2\right)dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "La antiderivada de r² − x² es r²x − x³/3.",
+        tex: String.raw`V=\pi\left[r^2x-\dfrac{x^3}{3}\right]_{-r}^{r}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=\pi\left[\left(r^3-\dfrac{r^3}{3}\right)-\left(-r^3+\dfrac{r^3}{3}\right)\right]`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=\dfrac{4\pi r^3}{3}`
+      }
+    ]
   },
   piramide: {
     nombre: "Pirámide cuadrangular",
@@ -105,6 +265,38 @@ export const solidos = {
     reemplazoArea: (m) => {
       const apotema = numeroTex(Math.sqrt(m.h ** 2 + m.a ** 2 / 4));
       return `S=${numeroTex(m.a)}^2+2\\cdot ${numeroTex(m.a)}\\cdot ${apotema}`;
-    }
+    },
+    pasos: [
+      {
+        titulo: "1. Planteamiento",
+        texto: "El volumen es la integral de las áreas de las secciones transversales a lo largo del eje x. Va de x = 0 a x = h.",
+        tex: String.raw`V=\int_0^{h} A(x)\,dx`
+      },
+      {
+        titulo: "2. Sección transversal A(x)",
+        texto: "El lado de la sección a la altura x es ax/h (x se mide desde el vértice).",
+        tex: String.raw`A(x)=\left(\dfrac{a x}{h}\right)^2=\dfrac{a^2}{h^2}x^2`
+      },
+      {
+        titulo: "3. Sustitución en la integral",
+        texto: "Se reemplaza A(x) dentro de la integral.",
+        tex: String.raw`V=\int_0^{h}\dfrac{a^2}{h^2}x^2\,dx`
+      },
+      {
+        titulo: "4. Antiderivada",
+        texto: "Se saca la constante y la antiderivada de x² es x³/3.",
+        tex: String.raw`V=\dfrac{a^2}{h^2}\left[\dfrac{x^3}{3}\right]_0^{h}`
+      },
+      {
+        titulo: "5. Evaluación de los límites",
+        texto: "Se evalúa la antiderivada en el límite superior y se resta su valor en el límite inferior (teorema fundamental del cálculo).",
+        tex: String.raw`V=\dfrac{a^2}{h^2}\cdot\dfrac{h^3}{3}`
+      },
+      {
+        titulo: "6. Resultado",
+        texto: "El resultado coincide con la fórmula conocida del volumen.",
+        tex: String.raw`V=\dfrac{a^2 h}{3}`
+      }
+    ]
   }
 };

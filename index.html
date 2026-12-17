@@ -3,11 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Proyecto final de Cálculo Integral de la Universidad del Pacífico.">
   <title>Cálculo Integral</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <h1>Cálculo Integral</h1>
-  <script type="module" src="js/main.js"></script>
+  <a class="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="encabezado-contenido">
+      <img class="encabezado-logo" src="img/logo.png" alt="Logo de la Universidad del Pacífico">
+      <div class="encabezado-texto">
+        <h1>Cálculo Integral</h1>
+        <p>Proyecto final – Universidad del Pacífico</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="menu-principal" aria-label="Navegación principal">
+    <div class="menu-contenido">
+      <button
+        class="menu-alternar"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-enlaces"
+      >
+        Menú
+      </button>
+      <ul class="menu-enlaces" id="menu-enlaces" hidden></ul>
+    </div>
+  </nav>
+
+  <main class="contenido-principal" id="contenido-principal">
+    <section class="seccion" id="contenido" data-seccion>
+      <h2>Tabla de contenido</h2>
+      <p class="texto-preparacion">Contenido en preparación</p>
+      <ol class="tabla-contenido" aria-label="Tabla de contenido"></ol>
+    </section>
+
+    <section class="seccion" id="linea-tiempo" data-seccion>
+      <h2>Línea de tiempo y legado</h2>
+      <p class="texto-preparacion">Contenido en preparación</p>
+    </section>
+
+    <section class="seccion" id="matematicos" data-seccion>
+      <h2>Matemáticos destacados</h2>
+      <p class="texto-preparacion">Contenido en preparación</p>
+    </section>
+
+    <section class="seccion" id="aplicacion" data-seccion>
+      <h2>Aplicación práctica: área y volumen de sólidos</h2>
+      <p class="texto-preparacion">Contenido en preparación</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Proyecto final de Cálculo Integral – Universidad del Pacífico</p>
+  </footer>
 </body>
 </html>

@@ -13,6 +13,7 @@ export const solidos = {
   cubo: {
     nombre: "Cubo",
     formaPerfil: "constante",
+    notaPerfil: "Cada sección es un cuadrado de lado a: A(x) = a² no depende de x. Solo cambia si cambias a.",
     medidas: [{ id: "a", etiqueta: "Lado", simbolo: "a" }],
     valoresIniciales: { a: 3 },
     limites: (m) => [0, m.a],
@@ -59,6 +60,7 @@ export const solidos = {
   ortoedro: {
     nombre: "Ortoedro",
     formaPerfil: "constante",
+    notaPerfil: "Cada sección es un rectángulo de a por b: A(x) = a·b no depende de x. Solo cambia si cambias a o b; la altura h solo alarga el intervalo.",
     medidas: [
       { id: "a", etiqueta: "Largo", simbolo: "a" },
       { id: "b", etiqueta: "Ancho", simbolo: "b" },
@@ -109,6 +111,7 @@ export const solidos = {
   cilindro: {
     nombre: "Cilindro",
     formaPerfil: "constante",
+    notaPerfil: "Cada sección es un círculo de radio r: A(x) = πr² no depende de x. Solo cambia si cambias r; la altura h solo alarga el intervalo.",
     medidas: [
       { id: "r", etiqueta: "Radio", simbolo: "r" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }
@@ -158,6 +161,7 @@ export const solidos = {
   cono: {
     nombre: "Cono",
     formaPerfil: "parabola-creciente",
+    notaPerfil: "A(x) = π(rx/h)² crece con x: vale 0 en el vértice y llega a πr² en la base.",
     medidas: [
       { id: "r", etiqueta: "Radio", simbolo: "r" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }
@@ -210,6 +214,7 @@ export const solidos = {
   esfera: {
     nombre: "Esfera",
     formaPerfil: "parabola-invertida",
+    notaPerfil: "A(x) = π(r² − x²): es máxima (πr²) en el centro y vale 0 en los extremos.",
     medidas: [{ id: "r", etiqueta: "Radio", simbolo: "r" }],
     valoresIniciales: { r: 3 },
     limites: (m) => [-m.r, m.r],
@@ -256,6 +261,7 @@ export const solidos = {
   piramide: {
     nombre: "Pirámide cuadrangular",
     formaPerfil: "parabola-creciente",
+    notaPerfil: "A(x) = (ax/h)² crece con x: vale 0 en el vértice y llega a a² en la base.",
     medidas: [
       { id: "a", etiqueta: "Lado de la base", simbolo: "a" },
       { id: "h", etiqueta: "Altura", simbolo: "h" }

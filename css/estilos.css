@@ -185,7 +185,8 @@ button:focus-visible {
   display: grid;
   gap: 0.45rem;
   margin: 1rem 0 0;
-  padding-left: 1.5rem;
+  padding-left: 0;
+  list-style: none;
 }
 
 .tabla-contenido a {
@@ -651,39 +652,79 @@ button:focus-visible {
 
 .contenedor-grafica-svg {
   width: 100%;
-  max-width: 100%;
+  max-width: 680px;
   min-width: 0;
   margin-inline: auto;
+  padding: 8px 12px;
+  border: 1px solid #D0D7DE;
+  border-radius: 8px;
+  background: #FFFFFF;
 }
 
 .grafica-perfil-svg {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 680px;
   height: auto;
   overflow: hidden;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .grafica-numero-eje {
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .grafica-titulo-eje {
-  font-size: 18px;
-  font-weight: 650;
+  fill: #1B1F24;
+  font-size: 16px;
+  font-weight: 400;
 }
 
-.grafica-texto-area {
-  fill: var(--color-texto);
-  font-size: 17px;
-  font-weight: 700;
+.leyenda-grafica {
+  display: flex;
+  width: 100%;
+  max-width: 680px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.6rem auto 1rem;
+  padding: 0;
+  color: #1B1F24;
+  font-size: 0.9rem;
+  list-style: none;
 }
 
-.grafica-texto-corte {
-  fill: var(--color-texto);
-  font-size: 14px;
-  font-weight: 650;
+.elemento-leyenda-grafica {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.muestra-leyenda {
+  display: inline-block;
+  flex: none;
+}
+
+.muestra-area {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #B38A00;
+  background: rgba(253, 200, 47, 0.55);
+}
+
+.muestra-curva {
+  width: 24px;
+  height: 3px;
+  background: #1F4E8C;
+}
+
+.muestra-corte {
+  width: 24px;
+  height: 0;
+  border-top: 2px dotted #B26A00;
 }
 
 .resumen-grafica-perfil {
@@ -699,7 +740,11 @@ button:focus-visible {
 
 .control-corte {
   display: grid;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
   gap: 0.4rem;
+  padding-inline: 13px;
 }
 
 .etiqueta-corte {
@@ -719,9 +764,21 @@ button:focus-visible {
 }
 
 .salida-corte {
-  min-height: 1.6em;
+  min-height: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #D0D7DE;
+  border-radius: 0.35rem;
+  background: #F5F7FA;
   color: var(--color-texto);
   font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.nota-perfil-grafica {
+  margin: 0 0 1rem;
+  color: #1B1F24;
+  font-size: 1rem;
 }
 
 #linea-tiempo-contenido {
@@ -1085,5 +1142,226 @@ button:focus-visible {
 @media (min-width: 68.75rem) {
   .cuadricula-matematicos {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.introduccion-notas {
+  margin: 0 0 1.25rem;
+}
+
+.calculadora-notas,
+.contenido-calculadora-notas {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.bloque-corte {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.55rem;
+  background: #FFFFFF;
+}
+
+.bloque-corte legend {
+  padding-inline: 0.4rem;
+  color: var(--color-marino);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.lista-calificaciones {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.fila-calificacion {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.45rem;
+  background: #F5F7FA;
+}
+
+.control-nota {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.etiqueta-nota {
+  font-weight: 650;
+}
+
+.entrada-nota {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #6C757D;
+  border-radius: 0.35rem;
+  background: #FFFFFF;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.entrada-nota:focus-visible,
+.calculadora-notas button:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.entrada-nota[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.error-campo-nota,
+.error-suma-nota {
+  color: var(--color-error);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.error-campo-nota[hidden],
+.error-suma-nota[hidden] {
+  display: none;
+}
+
+.boton-quitar-nota,
+.boton-agregar-nota,
+.boton-limpiar-notas {
+  min-height: 2.65rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--color-primario);
+  border-radius: 0.35rem;
+  background: #FFFFFF;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-quitar-nota {
+  justify-self: start;
+}
+
+.boton-quitar-nota:disabled {
+  border-color: var(--color-bordes);
+  background: #EEF2F7;
+  color: #454B52;
+  cursor: not-allowed;
+}
+
+.boton-agregar-nota:hover,
+.boton-limpiar-notas:hover,
+.boton-quitar-nota:not(:disabled):hover {
+  background: #EEF2F7;
+}
+
+.resumen-corte {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  background: #F5F7FA;
+}
+
+.resumen-corte p {
+  margin: 0;
+}
+
+.suma-porcentajes {
+  font-weight: 650;
+}
+
+.nota-corte {
+  color: var(--color-primario);
+  font-weight: 750;
+}
+
+.boton-agregar-nota {
+  margin-top: 0.75rem;
+}
+
+.boton-limpiar-notas {
+  justify-self: start;
+  background: var(--color-primario);
+  color: #FFFFFF;
+}
+
+.boton-limpiar-notas:hover {
+  background: var(--color-marino);
+  color: #FFFFFF;
+}
+
+.resultado-final-notas {
+  min-width: 0;
+  padding: 1rem;
+  border: 2px solid var(--color-amarillo);
+  border-radius: 0.55rem;
+  background: #FFF9E5;
+}
+
+.texto-resultado-final {
+  margin: 0;
+  color: var(--color-texto);
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.insignia-estado-nota {
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.insignia-estado-nota[hidden] {
+  display: none;
+}
+
+.estado-aprobado {
+  background: #E8F5E9;
+  color: #1B6E3C;
+}
+
+.estado-reprobado {
+  background: #FCE8E6;
+  color: var(--color-error);
+}
+
+.formula-nota-final {
+  max-width: 100%;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  color: var(--color-texto);
+  text-align: center;
+}
+
+.formula-nota-final[hidden] {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .bloque-corte {
+    padding: 1.25rem;
+  }
+
+  .fila-calificacion {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.8fr) auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  .boton-quitar-nota {
+    justify-self: end;
   }
 }

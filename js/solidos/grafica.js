@@ -1,6 +1,7 @@
 import { solidos } from "./definiciones.js";
 import {
   areaSeccion,
+  formatearMarca,
   formatearNumero,
   limitesSolido,
   marcasEje,
@@ -90,12 +91,24 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
   const maximo = maximoPerfil(puntos);
   const volumen = volumenSolido(id, medidas);
   const maximoEjeY = maximo > 0 ? maximo * 1.1 : 1;
-  const areaTrazado = {
-    izquierda: 95,
-    derecha: 405,
-    arriba: 42,
-    abajo: 244
+  const dimensionesSvg = { ancho: 420, alto: 300 };
+  const margenesGrafica = {
+    izquierda: 58,
+    superior: 14,
+    derecha: 20,
+    inferior: 54
   };
+  const areaTrazado = {
+    izquierda: margenesGrafica.izquierda,
+    derecha: dimensionesSvg.ancho - margenesGrafica.derecha,
+    arriba: margenesGrafica.superior,
+    abajo: dimensionesSvg.alto - margenesGrafica.inferior
+  };
+  const separacionNumeroEjeY = 8;
+  const anchoNumerosEjeY = 34;
+  const centroEjeY = (areaTrazado.arriba + areaTrazado.abajo) / 2;
+  const posicionTituloEjeY =
+    (margenesGrafica.izquierda - separacionNumeroEjeY - anchoNumerosEjeY) / 2;
   const anchoTrazado = areaTrazado.derecha - areaTrazado.izquierda;
   const altoTrazado = areaTrazado.abajo - areaTrazado.arriba;
   const xEnSvg = (x) =>
@@ -109,7 +122,7 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
   const tituloId = `${prefijo}-titulo`;
   const descripcionId = `${prefijo}-descripcion`;
   const svg = crearElementoSvg(documento, "svg", {
-    viewBox: "0 0 420 300",
+    viewBox: `0 0 ${dimensionesSvg.ancho} ${dimensionesSvg.alto}`,
     role: "img",
     class: "grafica-perfil-svg",
     "aria-labelledby": `${tituloId} ${descripcionId}`
@@ -124,7 +137,7 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
     fill: "none",
     stroke: "#D0D7DE",
     "stroke-width": 1,
-    "stroke-opacity": 0.8
+    "stroke-opacity": 0.7
   });
   for (const marca of marcasX) {
     const x = xEnSvg(marca);
@@ -187,7 +200,7 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
     points: trayectoria,
     fill: "none",
     stroke: "#1F4E8C",
-    "stroke-width": 3,
+    "stroke-width": 2.5,
     "stroke-linecap": "round",
     "stroke-linejoin": "round"
   }));
@@ -196,35 +209,60 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
     class: "grafica-etiquetas-eje",
     fill: "#1B1F24"
   });
+  const marcasXVisibles = [];
   for (let indice = 0; indice < marcasX.length; indice += 1) {
     const marca = marcasX[indice];
     const x = xEnSvg(marca);
-    let ancla = "middle";
-    let ajusteX = 0;
-    if (indice === 0) {
-      ancla = "start";
-      ajusteX = 2;
+    if (marcasXVisibles.length === 0 ||
+        x - xEnSvg(marcasXVisibles[marcasXVisibles.length - 1]) >= 30) {
+      marcasXVisibles.push(marca);
     } else if (indice === marcasX.length - 1) {
-      ancla = "end";
-      ajusteX = -2;
+      marcasXVisibles[marcasXVisibles.length - 1] = marca;
     }
+  }
+  const marcas = crearElementoSvg(documento, "g", {
+    fill: "none",
+    stroke: "#1B1F24",
+    "stroke-width": 1.5
+  });
+  for (const marca of marcasX) {
+    const x = xEnSvg(marca);
+    marcas.append(crearElementoSvg(documento, "line", {
+      x1: x,
+      y1: ceroY - 2.5,
+      x2: x,
+      y2: ceroY + 2.5
+    }));
+  }
+  for (const marca of marcasY) {
+    const y = yEnSvg(marca);
+    marcas.append(crearElementoSvg(documento, "line", {
+      x1: ceroX - 2.5,
+      y1: y,
+      x2: ceroX + 2.5,
+      y2: y
+    }));
+  }
+  etiquetasEje.append(marcas);
+  for (const marca of marcasXVisibles) {
+    const x = xEnSvg(marca);
     agregarTexto(
       documento,
       etiquetasEje,
-      x + ajusteX,
-      areaTrazado.abajo + 23,
-      formatearNumero(marca),
+      x,
+      areaTrazado.abajo + margenesGrafica.inferior * 0.4,
+      formatearMarca(marca),
       "grafica-numero-eje",
-      ancla
+      "middle"
     );
   }
   for (const marca of marcasY) {
     agregarTexto(
       documento,
       etiquetasEje,
-      areaTrazado.izquierda - 9,
+      areaTrazado.izquierda - separacionNumeroEjeY,
       yEnSvg(marca) + 5,
-      formatearNumero(marca),
+      formatearMarca(marca),
       "grafica-numero-eje",
       "end"
     );
@@ -233,7 +271,7 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
     documento,
     etiquetasEje,
     (areaTrazado.izquierda + areaTrazado.derecha) / 2,
-    291,
+    areaTrazado.abajo + margenesGrafica.inferior * 0.85,
     "x (cm)",
     "grafica-titulo-eje"
   );
@@ -241,43 +279,16 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
   const tituloEjeY = agregarTexto(
     documento,
     etiquetasEje,
-    20,
-    (areaTrazado.arriba + areaTrazado.abajo) / 2,
+    posicionTituloEjeY,
+    centroEjeY,
     "A(x) (cm²)",
     "grafica-titulo-eje"
   );
-  tituloEjeY.setAttribute("transform", "rotate(-90 20 143)");
+  tituloEjeY.setAttribute(
+    "transform",
+    `rotate(-90 ${posicionTituloEjeY} ${centroEjeY})`
+  );
   svg.append(etiquetasEje);
-
-  const indiceMedio = Math.floor(puntos.length / 2);
-  const puntoMedio = puntos[indiceMedio];
-  const curvaYMedio = yEnSvg(puntoMedio.y);
-  const alturaAreaMedio = ceroY - curvaYMedio;
-  const lineaTextoAreaY = Math.max(
-    areaTrazado.arriba + 24,
-    Math.min(
-      areaTrazado.abajo - 6,
-      alturaAreaMedio < 36
-        ? curvaYMedio - 5
-        : curvaYMedio + alturaAreaMedio * 0.62
-    )
-  );
-  const etiquetaArea = crearElementoSvg(documento, "g", { class: "grafica-etiqueta-area" });
-  etiquetaArea.append(
-    crearElementoSvg(documento, "rect", {
-      x: 138,
-      y: lineaTextoAreaY - 20,
-      width: 224,
-      height: 26,
-      rx: 3,
-      fill: "#FFFFFF",
-      "fill-opacity": 0.9,
-      stroke: "#1B1F24",
-      "stroke-width": 1
-    })
-  );
-  agregarTexto(documento, etiquetaArea, 250, lineaTextoAreaY - 2, "V = área bajo la curva", "grafica-texto-area");
-  svg.append(etiquetaArea);
 
   const lineaCorte = crearElementoSvg(documento, "line", {
     y1: areaTrazado.arriba,
@@ -294,31 +305,10 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
     "stroke-width": 2,
     class: "grafica-punto-corte"
   });
-  const fondoEtiquetaCorte = crearElementoSvg(documento, "rect", {
-    x: 10,
-    y: 3,
-    width: 400,
-    height: 25,
-    rx: 3,
-    fill: "#FFFFFF",
-    "fill-opacity": 0.95,
-    stroke: "#D0D7DE",
-    "stroke-width": 1
-  });
-  const etiquetaCorte = agregarTexto(
-    documento,
-    svg,
-    210,
-    21,
-    "",
-    "grafica-texto-corte"
-  );
   svg.append(lineaCorte, puntoCorte);
-  svg.insertBefore(fondoEtiquetaCorte, etiquetaCorte);
 
   referenciaCorte.linea = lineaCorte;
   referenciaCorte.punto = puntoCorte;
-  referenciaCorte.etiqueta = etiquetaCorte;
 
   const corteInicial = (limites[0] + limites[1]) / 2;
   const corte = Math.min(limites[1], Math.max(limites[0], corteInicial));
@@ -363,7 +353,22 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   mensaje.hidden = true;
 
   const contenedorSvg = crearElemento(documento, "div", "contenedor-grafica-svg");
+  const leyenda = crearElemento(documento, "ul", "leyenda-grafica");
+  leyenda.setAttribute("aria-hidden", "false");
+  const elementosLeyenda = [
+    ["muestra-area", "Área bajo la curva = volumen"],
+    ["muestra-curva", "A(x)"],
+    ["muestra-corte", "Corte x"]
+  ];
+  for (const [claseMuestra, texto] of elementosLeyenda) {
+    const elemento = crearElemento(documento, "li", "elemento-leyenda-grafica");
+    const muestra = crearElemento(documento, "span", `muestra-leyenda ${claseMuestra}`);
+    muestra.setAttribute("aria-hidden", "true");
+    elemento.append(muestra, documento.createTextNode(texto));
+    leyenda.append(elemento);
+  }
   const resumen = crearElemento(documento, "p", "resumen-grafica-perfil");
+  const notaPerfil = crearElemento(documento, "p", "nota-perfil-grafica");
   const controlCorte = crearElemento(documento, "div", "control-corte");
   const idControl = `${raiz.id || "app-solidos"}-corte`;
   const etiquetaCorte = crearElemento(documento, "label", "etiqueta-corte", "Corte x (cm)");
@@ -376,15 +381,27 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   salidaCorte.setAttribute("aria-live", "polite");
   controlCorte.append(etiquetaCorte, deslizadorCorte, salidaCorte);
 
-  panel.replaceChildren(titulo, apoyo, mensaje, contenedorSvg, resumen, controlCorte);
+  panel.replaceChildren(
+    titulo,
+    apoyo,
+    mensaje,
+    contenedorSvg,
+    leyenda,
+    resumen,
+    notaPerfil,
+    controlCorte
+  );
 
   let ultimoEstadoValido = null;
-  let referenciasCorte = { linea: null, punto: null, etiqueta: null };
+  let referenciasCorte = {
+    linea: null,
+    punto: null
+  };
   let limitesActuales = null;
 
   function actualizarCorte(x) {
     if (!ultimoEstadoValido || !limitesActuales ||
-        !referenciasCorte.linea || !referenciasCorte.punto || !referenciasCorte.etiqueta) {
+        !referenciasCorte.linea || !referenciasCorte.punto) {
       return;
     }
 
@@ -397,9 +414,8 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
     referenciasCorte.punto.setAttribute("cx", String(coordenadaX));
     referenciasCorte.punto.setAttribute("cy", String(coordenadaY));
 
-    const texto = `x = ${formatearNumero(posicion)} cm → A(x) = ${formatearNumero(area)} cm²`;
-    referenciasCorte.etiqueta.textContent = texto;
-    salidaCorte.textContent = texto;
+    salidaCorte.textContent =
+      `x = ${formatearNumero(posicion)} cm → A(x) = ${formatearNumero(area)} cm²`;
   }
 
   function actualizar(estado) {
@@ -427,7 +443,10 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
 
     const complementoNombre = nombresConArticulo[estado.id];
     titulo.textContent = `Perfil A(x) ${complementoNombre}`;
-    const referenciasNuevas = { linea: null, punto: null, etiqueta: null };
+    const referenciasNuevas = {
+      linea: null,
+      punto: null
+    };
     const grafica = construirGrafica(
       documento,
       estado.id,
@@ -441,6 +460,7 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
     const volumen = volumenSolido(estado.id, estado.medidas);
     resumen.textContent =
       `V = área bajo la curva = ${formatearNumero(volumen)} cm³`;
+    notaPerfil.textContent = solidos[estado.id].notaPerfil;
     deslizadorCorte.min = String(grafica.limites[0]);
     deslizadorCorte.max = String(grafica.limites[1]);
     deslizadorCorte.step = String((grafica.limites[1] - grafica.limites[0]) / 200);

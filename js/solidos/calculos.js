@@ -148,3 +148,12 @@ export function formatearNumero(valor, decimales = 2) {
     maximumFractionDigits: decimales
   }).format(valor);
 }
+
+export function formatearMarca(valor) {
+  const numeroRedondeado = Number(valor.toFixed(2));
+  const redondeado = Object.is(numeroRedondeado, -0) ? 0 : numeroRedondeado;
+  return new Intl.NumberFormat("es-CO", {
+    maximumFractionDigits: 2,
+    useGrouping: false
+  }).format(redondeado);
+}

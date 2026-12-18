@@ -4,6 +4,7 @@ import katex from "katex";
 import { solidos } from "../js/solidos/definiciones.js";
 import {
   areaTotalSolido,
+  formatearMarca,
   formatearNumero,
   marcasEje,
   maximoPerfil,
@@ -125,6 +126,21 @@ test("validarMedidas informa la medida y el rango que no se cumple", () => {
 test("formatearNumero usa coma decimal y dos decimales por defecto", () => {
   assert.equal(formatearNumero(37.699), "37,70");
   assert.equal(formatearNumero(0.5), "0,50");
+});
+
+test("formatearMarca usa coma decimal sin ceros sobrantes", () => {
+  assert.equal(formatearMarca(0), "0");
+  assert.equal(formatearMarca(300), "300");
+  assert.equal(formatearMarca(2.5), "2,5");
+  assert.equal(formatearMarca(7.07), "7,07");
+  assert.equal(formatearMarca(-3), "-3");
+  assert.equal(formatearMarca(0.30000000000000004), "0,3");
+});
+
+test("cada sólido tiene una nota explicativa de su perfil", () => {
+  for (const solido of Object.values(solidos)) {
+    assert.ok(solido.notaPerfil.trim().length > 0, `${solido.nombre} no tiene notaPerfil`);
+  }
 });
 
 test("marcasEje usa incrementos legibles y cubre los intervalos solicitados", () => {

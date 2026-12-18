@@ -1,6 +1,7 @@
 import { iniciarLineaTiempo } from "./linea-tiempo.js";
 import { iniciarGrafica } from "./solidos/grafica.js";
 import { iniciarMatematicos } from "./matematicos.js";
+import { iniciarNotas } from "./notas/ui.js";
 import { iniciarPasos } from "./solidos/pasos.js";
 import { iniciarUI, obtenerEstado } from "./solidos/ui.js";
 
@@ -119,4 +120,9 @@ if (raizAplicacion) {
   iniciarUI(raizAplicacion);
   iniciarPasos(raizAplicacion, document.querySelector("#panel-integral"), obtenerEstado);
   iniciarGrafica(raizAplicacion, document.querySelector("#panel-perfil"), obtenerEstado);
+}
+
+const raizNotas = document.querySelector("#app-notas");
+if (raizNotas) {
+  iniciarNotas(raizNotas);
 }

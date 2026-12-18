@@ -951,3 +951,139 @@ button:focus-visible {
     grid-column: 1 / -1;
   }
 }
+
+#matematicos-contenido {
+  min-width: 0;
+}
+
+.indice-matematicos {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.55rem;
+  background: #F5F7FA;
+}
+
+.lista-indice-matematicos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-indice-matematicos li {
+  min-width: 0;
+}
+
+.lista-indice-matematicos a {
+  display: block;
+  height: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.4rem;
+  background: #FFFFFF;
+  color: var(--color-primario);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  overflow-wrap: anywhere;
+}
+
+.lista-indice-matematicos a:hover {
+  border-color: var(--color-primario);
+  background: #EEF2F7;
+}
+
+.lista-indice-matematicos a:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.cuadricula-matematicos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.tarjeta-matematico {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-bordes);
+  border-top: 4px solid var(--color-amarillo);
+  border-radius: 0.55rem;
+  background: #FFFFFF;
+  scroll-margin-top: 6rem;
+}
+
+.figura-matematico {
+  margin: 0 0 0.8rem;
+}
+
+.marco-imagen-matematico {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: #EEF2F7;
+}
+
+.imagen-matematico {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--posicion, 50% 15%);
+}
+
+.credito-matematico {
+  margin-top: 0.35rem;
+  color: #454B52;
+  font-size: 0.85rem;
+}
+
+.nombre-matematico {
+  margin: 0 0 0.2rem;
+  color: var(--color-marino);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.fechas-matematico {
+  margin: 0 0 0.75rem;
+  color: #454B52;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.biografia-matematico,
+.aporte-matematico {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.aporte-matematico {
+  margin-bottom: 0;
+}
+
+@media (min-width: 43.75rem) {
+  .lista-indice-matematicos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cuadricula-matematicos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tarjeta-matematico {
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 68.75rem) {
+  .cuadricula-matematicos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

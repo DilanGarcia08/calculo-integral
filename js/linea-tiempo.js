@@ -1,4 +1,5 @@
 import { etapas, legado, resumen, videos } from "./datos/linea-tiempo.js";
+import { agregarTextoConCursivas } from "./texto.js";
 
 function crearElemento(documento, etiqueta, clase, texto) {
   const elemento = documento.createElement(etiqueta);
@@ -21,7 +22,9 @@ function crearEtapas(documento, contenedor) {
     tarjeta.append(crearElemento(documento, "h4", "titulo-etapa", `Etapa ${etapa.numero}: ${etapa.titulo}`));
 
     const texto = crearElemento(documento, "div", "texto-etapa");
-    texto.append(crearElemento(documento, "p", "", etapa.queSeTenia));
+    const queSeTenia = crearElemento(documento, "p");
+    agregarTextoConCursivas(queSeTenia, etapa.queSeTenia);
+    texto.append(queSeTenia);
     texto.append(crearElemento(documento, "p", "etiqueta-protagonistas", "Protagonistas:"));
     const protagonistas = crearElemento(documento, "ul", "lista-protagonistas");
     for (const protagonista of etapa.protagonistas) {

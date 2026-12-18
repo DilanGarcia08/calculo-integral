@@ -2,7 +2,7 @@ export const etapas = [
   {
     numero: 1,
     titulo: "Antigüedad griega (siglos V a.C. a III a.C.)",
-    queSeTenia: "Surge el problema de calcular áreas y volúmenes de figuras curvas. Se empleaba el método de exhauración, que aproxima una figura curva con polígonos conocidos cada vez más precisos. Euclides lo recoge en el libro XII de sus Elementos y posteriormente se logran resultados exactos como el área de un segmento de parábola.",
+    queSeTenia: "Surge el problema de calcular áreas y volúmenes de figuras curvas. Se empleaba el método de exhauración, que aproxima una figura curva con polígonos conocidos cada vez más precisos. Euclides lo recoge en el libro XII de sus *Elementos* y posteriormente se logran resultados exactos como el área de un segmento de parábola.",
     protagonistas: ["Eudoxo de Cnido", "Euclides", "Arquímedes de Siracusa"],
     imagen: "img/linea-tiempo/etapa1-exhauracion.jpg",
     alt: "Infografía del método de exhauración: un círculo con polígonos inscritos de 6, 12 y 24 lados que se acercan cada vez más a la circunferencia.",
@@ -22,7 +22,7 @@ export const etapas = [
   {
     numero: 3,
     titulo: "Nacimiento del cálculo (1665 a 1686)",
-    queSeTenia: String.raw`Se formula de manera independiente que hallar tangentes y calcular áreas son procesos inversos (Teorema Fundamental del Cálculo). Además, se introduce la notación moderna con el símbolo $\int$ (una «S» alargada, de summa) y $dx$, que sigue usándose en la actualidad.`,
+    queSeTenia: String.raw`Se formula de manera independiente que hallar tangentes y calcular áreas son procesos inversos (Teorema Fundamental del Cálculo). Además, se introduce la notación moderna con el símbolo $\int$ (una «S» alargada, de *summa*) y $dx$, que sigue usándose en la actualidad.`,
     protagonistas: ["Isaac Newton", "Gottfried Wilhelm Leibniz"],
     imagen: "img/linea-tiempo/etapa3-notacion.jpg",
     alt: "Infografía del nacimiento del cálculo: el enfoque de Newton con tangente y movimiento, el teorema fundamental que une derivada e integral, y el enfoque de Leibniz con la notación ∫ y dx.",

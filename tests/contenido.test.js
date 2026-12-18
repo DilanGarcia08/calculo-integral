@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import katex from "katex";
 import { etapas, legado, resumen, videos } from "../js/datos/linea-tiempo.js";
+import { matematicos } from "../js/datos/matematicos.js";
+import { partirCursivas } from "../js/texto.js";
 
 const raizProyecto = fileURLToPath(new URL("../", import.meta.url));
 
@@ -79,4 +81,69 @@ test("las fórmulas del contenido se renderizan con KaTeX", () => {
     }
   }
   assert.ok(cantidad > 0);
+});
+
+test("hay once matemáticos en orden y con todos sus campos de texto", () => {
+  assert.equal(matematicos.length, 11);
+  assert.equal(matematicos[0].id, "eudoxo");
+  assert.equal(matematicos.at(-1).id, "lebesgue");
+  assert.equal(new Set(matematicos.map(({ id }) => id)).size, matematicos.length);
+
+  const camposTexto = [
+    "id",
+    "nombre",
+    "fechas",
+    "imagen",
+    "alt",
+    "posicion",
+    "biografia",
+    "aporte"
+  ];
+  for (const matematico of matematicos) {
+    for (const campo of camposTexto) {
+      assert.equal(typeof matematico[campo], "string");
+      assert.ok(matematico[campo].trim().length > 0, `${campo} vacío en ${matematico.id}`);
+    }
+    assert.equal(matematico.credito, "");
+  }
+});
+
+test("cada retrato existe, es JPG y tiene dimensiones positivas", () => {
+  for (const matematico of matematicos) {
+    assert.match(matematico.imagen, /\.jpg$/i);
+    assert.ok(existsSync(resolve(raizProyecto, matematico.imagen)), `falta ${matematico.imagen}`);
+    assert.ok(Number.isInteger(matematico.ancho) && matematico.ancho > 0);
+    assert.ok(Number.isInteger(matematico.alto) && matematico.alto > 0);
+  }
+});
+
+test("los datos de matemáticos no contienen PENDIENTE y conservan correcciones", () => {
+  assert.doesNotMatch(JSON.stringify(matematicos), /\bPENDIENTE\b/i);
+  assert.match(matematicos[0].biografia, /estudió en la Academia de Platón/);
+  assert.match(matematicos.find(({ id }) => id === "leibniz").aporte, /Jacob Bernoulli/);
+});
+
+test("las fórmulas de biografías y aportes se renderizan con KaTeX", () => {
+  const delimitadorFormula = /\$([^$]+)\$/g;
+  for (const matematico of matematicos) {
+    for (const campo of ["biografia", "aporte"]) {
+      for (const formula of matematico[campo].matchAll(delimitadorFormula)) {
+        assert.doesNotThrow(
+          () => katex.renderToString(formula[1], { throwOnError: true }),
+          `fórmula inválida en ${matematico.id}: ${formula[1]}`
+        );
+      }
+    }
+  }
+});
+
+test("partirCursivas separa texto normal, cursiva y asteriscos sin pareja", () => {
+  assert.deepEqual(partirCursivas("de sus *Elementos* y más"), [
+    { texto: "de sus ", cursiva: false },
+    { texto: "Elementos", cursiva: true },
+    { texto: " y más", cursiva: false }
+  ]);
+  assert.deepEqual(partirCursivas("a * b"), [
+    { texto: "a * b", cursiva: false }
+  ]);
 });

@@ -1,7 +1,7 @@
 # Instrucciones para Copilot – Página de Cálculo Integral
 
 ## Proyecto
-Página web educativa de Cálculo Integral (proyecto final, Universidad del Pacífico). Contiene: tabla de contenido, línea de tiempo y legado, matemáticos destacados y una aplicación práctica de área y volumen de cuerpos sólidos. Secciones opcionales: calculadora de notas y video tutorial.
+Página web educativa de Cálculo Integral (proyecto final, Universidad del Pacífico). Contiene: tabla de contenido, línea de tiempo y legado, matemáticos destacados y una aplicación práctica de área y volumen de cuerpos sólidos. Sección obligatoria adicional: calculadora de nota final (escala 0 a 100, 3 cortes con calificaciones y porcentajes, nota_final = c1*0.30 + c2*0.30 + c3*0.40, Aprobado si nota_final >= 60). Sección opcional: video tutorial.
 Es un proyecto académico: simple, claro y que funcione sin internet. Los detalles están en `docs/proyecto.md` (alcance y partes), `docs/solidos.md` (la aplicación) y `docs/plantilla-contenido.md` (contenido de las secciones históricas).
 
 ## Stack

@@ -1,4 +1,4 @@
-import { RANGO_CAMPO, RANGO_DESLIZADOR, solidos } from "./definiciones.js";
+import { RANGO_DESLIZADOR, solidos } from "./definiciones.js";
 import {
   areaTotalSolido,
   formatearNumero,
@@ -49,6 +49,53 @@ function agregarTextoSvg(documento, svg, x, y, texto, ancla = "middle") {
   svg.append(elemento);
 }
 
+function centrarGrupoSvg(documento, grupo) {
+  const svgMedicion = crearElementoSvg(documento, "svg", {
+    viewBox: "0 0 400 260",
+    "aria-hidden": "true"
+  });
+  Object.assign(svgMedicion.style, {
+    position: "fixed",
+    left: "-10000px",
+    top: "0",
+    width: "400px",
+    height: "260px",
+    visibility: "hidden"
+  });
+
+  const grupoMedicion = grupo.cloneNode(true);
+  svgMedicion.append(grupoMedicion);
+  documento.body.append(svgMedicion);
+
+  let izquierda = Infinity;
+  let derecha = -Infinity;
+  let arriba = Infinity;
+  let abajo = -Infinity;
+
+  try {
+    for (const elemento of grupoMedicion.children) {
+      const caja = elemento.getBBox();
+      const estilo = documento.defaultView.getComputedStyle(elemento);
+      const medioTrazo = estilo.stroke === "none"
+        ? 0
+        : (Number.parseFloat(estilo.strokeWidth) || 0) / 2;
+      izquierda = Math.min(izquierda, caja.x - medioTrazo);
+      derecha = Math.max(derecha, caja.x + caja.width + medioTrazo);
+      arriba = Math.min(arriba, caja.y - medioTrazo);
+      abajo = Math.max(abajo, caja.y + caja.height + medioTrazo);
+    }
+  } finally {
+    svgMedicion.remove();
+  }
+
+  const desplazamientoX = 200 - (izquierda + derecha) / 2;
+  const desplazamientoY = 130 - (arriba + abajo) / 2;
+  if (!Number.isFinite(desplazamientoX) || !Number.isFinite(desplazamientoY)) {
+    throw new Error("No se pudo medir el dibujo del ortoedro.");
+  }
+  grupo.setAttribute("transform", `translate(${desplazamientoX} ${desplazamientoY})`);
+}
+
 function textoMedida(valor) {
   return formatearNumero(valor, 2)
     .replace(/,00$/, "")
@@ -80,6 +127,9 @@ function crearDibujo(documento, id, medidas) {
   const maximo = Math.max(...Object.values(medidas));
 
   if (id === "cubo" || id === "ortoedro") {
+    const dibujo = id === "ortoedro"
+      ? crearElementoSvg(documento, "g", {})
+      : svg;
     const ancho = escalarProporcion(medidas.a, maximo, 140, 32);
     const profundidad = escalarProporcion(id === "cubo" ? medidas.a : medidas.b, maximo, 100, 30);
     const alto = escalarProporcion(id === "cubo" ? medidas.a : medidas.h, maximo, 140, 32);
@@ -88,7 +138,7 @@ function crearDibujo(documento, id, medidas) {
     const desplazamientoX = profundidad * 0.48;
     const desplazamientoY = profundidad * 0.3;
 
-    svg.append(
+    dibujo.append(
       crearElementoSvg(documento, "path", {
         d: `M ${x} ${y} L ${x + desplazamientoX} ${y - desplazamientoY} L ${x + ancho + desplazamientoX} ${y - desplazamientoY} L ${x + ancho} ${y} Z`,
         ...atributosForma
@@ -105,10 +155,12 @@ function crearDibujo(documento, id, medidas) {
         ...atributosForma
       })
     );
-    agregarTextoSvg(documento, svg, x + ancho / 2, y + alto + 28, `a = ${textoMedida(medidas.a)} cm`);
+    agregarTextoSvg(documento, dibujo, x + ancho / 2, y + alto + 28, `a = ${textoMedida(medidas.a)} cm`);
     if (id === "ortoedro") {
-      agregarTextoSvg(documento, svg, x - 12, y + alto / 2, `h = ${textoMedida(medidas.h)} cm`, "end");
-      agregarTextoSvg(documento, svg, x + ancho + desplazamientoX + 8, y - desplazamientoY / 2, `b = ${textoMedida(medidas.b)} cm`, "start");
+      agregarTextoSvg(documento, dibujo, x - 12, y + alto / 2, `h = ${textoMedida(medidas.h)} cm`, "end");
+      agregarTextoSvg(documento, dibujo, x + ancho + desplazamientoX + 8, y - desplazamientoY / 2, `b = ${textoMedida(medidas.b)} cm`, "start");
+      svg.append(dibujo);
+      centrarGrupoSvg(documento, dibujo);
     }
   } else if (id === "cilindro") {
     const radio = escalarProporcion(medidas.r, maximo, 80, 28);
@@ -193,9 +245,9 @@ function crearDibujo(documento, id, medidas) {
     agregarTextoSvg(documento, svg, centroX + radio / 2, baseY - 10, `r = ${textoMedida(medidas.r)} cm`);
     agregarTextoSvg(documento, svg, centroX + 12, (verticeY + baseY) / 2, `h = ${textoMedida(medidas.h)} cm`, "start");
   } else if (id === "esfera") {
-    const radio = Math.max(32, Math.min(96, medidas.r / RANGO_CAMPO.max * 96));
+    const radio = 32 * 1.4;
     const centroX = 200;
-    const centroY = 125;
+    const centroY = 130;
 
     svg.append(
       crearElementoSvg(documento, "circle", {
@@ -222,7 +274,14 @@ function crearDibujo(documento, id, medidas) {
         "stroke-width": 2
       })
     );
-    agregarTextoSvg(documento, svg, centroX + radio / 2, centroY - 9, `r = ${textoMedida(medidas.r)} cm`);
+    agregarTextoSvg(
+      documento,
+      svg,
+      centroX + radio + 8,
+      centroY - 9,
+      `r = ${textoMedida(medidas.r)} cm`,
+      "start"
+    );
   } else {
     const lado = escalarProporcion(medidas.a, maximo, 130, 36);
     const alto = escalarProporcion(medidas.h, maximo, 140, 36);

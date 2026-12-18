@@ -1,3 +1,4 @@
+import { iniciarLineaTiempo } from "./linea-tiempo.js";
 import { iniciarGrafica } from "./solidos/grafica.js";
 import { iniciarPasos } from "./solidos/pasos.js";
 import { iniciarUI, obtenerEstado } from "./solidos/ui.js";
@@ -108,6 +109,8 @@ if (typeof consultaEscritorio.addEventListener === "function") {
 } else {
   consultaEscritorio.addListener(actualizarDisposicionMenu);
 }
+
+iniciarLineaTiempo(document.querySelector("#linea-tiempo-contenido"));
 
 const raizAplicacion = document.querySelector("#app-solidos");
 if (raizAplicacion) {

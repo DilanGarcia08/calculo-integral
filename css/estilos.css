@@ -723,3 +723,231 @@ button:focus-visible {
   color: var(--color-texto);
   font-variant-numeric: tabular-nums;
 }
+
+#linea-tiempo-contenido {
+  min-width: 0;
+}
+
+#linea-tiempo-contenido > .seccion-contenido + .seccion-contenido {
+  margin-top: 2rem;
+}
+
+.seccion-contenido h3 {
+  margin: 0 0 1rem;
+  color: var(--color-marino);
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+}
+
+.lista-etapas {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  margin-left: 0.45rem;
+  padding-left: 1.45rem;
+}
+
+.lista-etapas::before {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.35rem;
+  width: 0.2rem;
+  background: var(--color-marino);
+  content: "";
+}
+
+.tarjeta-etapa {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.6rem;
+  background: #FFFFFF;
+}
+
+.tarjeta-etapa::before {
+  position: absolute;
+  top: 1.25rem;
+  left: -1.82rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--color-marino);
+  border-radius: 50%;
+  background: var(--color-amarillo);
+  content: "";
+}
+
+.titulo-etapa,
+.tarjeta-legado h4 {
+  margin: 0;
+  color: var(--color-marino);
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.texto-etapa {
+  min-width: 0;
+}
+
+.texto-etapa > p:first-child {
+  margin: 0 0 0.75rem;
+}
+
+.etiqueta-protagonistas {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.lista-protagonistas {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.figura-etapa {
+  min-width: 0;
+  margin: 0;
+}
+
+.imagen-etapa {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.45rem;
+}
+
+.figura-etapa figcaption {
+  margin-top: 0.45rem;
+  color: #454B52;
+  font-size: 0.95rem;
+}
+
+.credito-imagen {
+  display: inline-block;
+  margin-left: 0.25rem;
+}
+
+.contenedor-tabla-cronologica {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.45rem;
+  background: #FFFFFF;
+  -webkit-overflow-scrolling: touch;
+}
+
+.contenedor-tabla-cronologica:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.tabla-cronologica {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: collapse;
+  color: var(--color-texto);
+}
+
+.tabla-cronologica caption {
+  padding: 0.75rem;
+  color: var(--color-marino);
+  font-weight: 700;
+  text-align: left;
+}
+
+.tabla-cronologica th,
+.tabla-cronologica td {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-bordes);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla-cronologica th {
+  background: var(--color-marino);
+  color: #FFFFFF;
+}
+
+.tabla-cronologica tbody tr:nth-child(even) {
+  background: #EEF2F7;
+}
+
+.tarjetas-legado {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tarjeta-legado {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.55rem;
+  background: #FFFFFF;
+}
+
+.texto-legado {
+  max-width: 100%;
+  margin: 0.55rem 0 0;
+  overflow-x: auto;
+}
+
+.lista-videos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.video-recomendado {
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border-left: 0.25rem solid var(--color-amarillo);
+  background: #F5F7FA;
+}
+
+.video-recomendado a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.video-recomendado a:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.descripcion-video {
+  margin: 0.35rem 0 0;
+}
+
+.indicacion-video {
+  display: block;
+  margin-top: 0.25rem;
+  color: #454B52;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 48rem) {
+  .tarjetas-legado {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .lista-etapas {
+    gap: 1.25rem;
+  }
+
+  .tarjeta-etapa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+    gap: 1rem 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .titulo-etapa {
+    grid-column: 1 / -1;
+  }
+}

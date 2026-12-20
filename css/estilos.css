@@ -2542,3 +2542,13 @@ button,
   font-size: 13px;
   font-weight: 700;
 }
+
+/* Área táctil del punto de corte; el resto del SVG conserva pan-y. */
+.grafica-punto-corte-agarre {
+  cursor: grab;
+  touch-action: none;
+}
+
+.grafica-perfil-svg.grafica-arrastrando-punto .grafica-punto-corte-agarre {
+  cursor: grabbing;
+}

@@ -97,7 +97,7 @@ function crearBotonVista(documento, texto, etiqueta, clase) {
   return boton;
 }
 
-function construirGrafica(documento, id, medidas, identificador) {
+function construirGrafica(documento, id, medidas, identificador, alCambiarCorte) {
   const puntos = puntosPerfil(id, medidas, 200);
   const limites = limitesSolido(id, medidas);
   const maximo = maximoPerfil(puntos);
@@ -118,7 +118,10 @@ function construirGrafica(documento, id, medidas, identificador) {
   const recorteId = `${prefijo}-recorte`;
   let vista = { ...vistaBase };
   let corte = (limites[0] + limites[1]) / 2;
+  let arrastrePuntoId = null;
+  let lineaGuiaCorte = null;
   let lineaCorte = null;
+  let asaCorte = null;
   let puntoCorte = null;
 
   const xEnSvg = (x) =>
@@ -191,16 +194,73 @@ function construirGrafica(documento, id, medidas, identificador) {
   }
 
   function actualizarPosicionCorte() {
-    if (!lineaCorte || !puntoCorte) {
+    if (!lineaGuiaCorte || !lineaCorte || !asaCorte || !puntoCorte) {
       return;
     }
 
     const x = xEnSvg(corte);
     const y = yEnSvg(areaSeccion(id, corte, medidas));
+    const inicioGuia = dentroDeVista(0, vista.xMin, vista.xMax)
+      ? xEnSvg(0)
+      : areaTrazado.izquierda;
+    lineaGuiaCorte.setAttribute("x1", String(Math.min(inicioGuia, x)));
+    lineaGuiaCorte.setAttribute("x2", String(Math.max(inicioGuia, x)));
+    lineaGuiaCorte.setAttribute("y1", String(y));
+    lineaGuiaCorte.setAttribute("y2", String(y));
     lineaCorte.setAttribute("x1", String(x));
     lineaCorte.setAttribute("x2", String(x));
+    asaCorte.setAttribute("cx", String(x));
+    asaCorte.setAttribute("cy", String(y));
     puntoCorte.setAttribute("cx", String(x));
     puntoCorte.setAttribute("cy", String(y));
+    puntoCorte.setAttribute("r", arrastrePuntoId === null ? "5.5" : "7");
+  }
+
+  function moverCorteDesdePuntero(evento) {
+    const coordenadas = coordenadasSvg(evento);
+    if (coordenadas) {
+      alCambiarCorte(datosEnSvg(coordenadas).x);
+    }
+  }
+
+  function iniciarArrastrePunto(evento) {
+    evento.stopPropagation();
+    if (evento.button !== 0) {
+      return;
+    }
+
+    arrastrePuntoId = evento.pointerId;
+    svg.classList.add("grafica-arrastrando-punto");
+    if (typeof asaCorte.setPointerCapture === "function") {
+      asaCorte.setPointerCapture(evento.pointerId);
+    }
+    moverCorteDesdePuntero(evento);
+    evento.preventDefault();
+  }
+
+  function continuarArrastrePunto(evento) {
+    evento.stopPropagation();
+    if (evento.pointerId === arrastrePuntoId) {
+      moverCorteDesdePuntero(evento);
+    }
+  }
+
+  function terminarArrastrePunto(evento, actualizarPosicion) {
+    evento.stopPropagation();
+    if (evento.pointerId !== arrastrePuntoId) {
+      return;
+    }
+    if (actualizarPosicion) {
+      moverCorteDesdePuntero(evento);
+    }
+    if (typeof asaCorte.hasPointerCapture === "function" &&
+        asaCorte.hasPointerCapture(evento.pointerId) &&
+        typeof asaCorte.releasePointerCapture === "function") {
+      asaCorte.releasePointerCapture(evento.pointerId);
+    }
+    arrastrePuntoId = null;
+    svg.classList.remove("grafica-arrastrando-punto");
+    puntoCorte.setAttribute("r", "5.5");
   }
 
   function redibujar() {
@@ -474,6 +534,13 @@ function construirGrafica(documento, id, medidas, identificador) {
       "start"
     );
 
+    lineaGuiaCorte = crearElementoSvg(documento, "line", {
+      stroke: "#6C757D",
+      "stroke-width": 1.5,
+      "stroke-dasharray": "3 4",
+      "pointer-events": "none",
+      class: "grafica-guia-corte"
+    });
     lineaCorte = crearElementoSvg(documento, "line", {
       y1: areaTrazado.arriba,
       y2: areaTrazado.abajo,
@@ -482,20 +549,63 @@ function construirGrafica(documento, id, medidas, identificador) {
       "stroke-dasharray": "5 5",
       class: "grafica-linea-corte"
     });
+    asaCorte = crearElementoSvg(documento, "circle", {
+      r: 16,
+      fill: "transparent",
+      "pointer-events": "all",
+      "aria-hidden": "true",
+      class: "grafica-punto-corte-agarre"
+    });
     puntoCorte = crearElementoSvg(documento, "circle", {
       r: 5.5,
       fill: "#1F4E8C",
       stroke: "#FFFFFF",
       "stroke-width": 2,
+      "pointer-events": "none",
+      "aria-hidden": "true",
       class: "grafica-punto-corte"
     });
-    trazado.append(lineaCorte, puntoCorte);
+    asaCorte.addEventListener("pointerdown", iniciarArrastrePunto);
+    asaCorte.addEventListener("pointermove", continuarArrastrePunto);
+    asaCorte.addEventListener("pointerup", (evento) => {
+      terminarArrastrePunto(evento, true);
+    });
+    asaCorte.addEventListener("pointercancel", (evento) => {
+      terminarArrastrePunto(evento, false);
+    });
+    asaCorte.addEventListener("dblclick", (evento) => {
+      evento.stopPropagation();
+      evento.preventDefault();
+    });
+    trazado.append(lineaGuiaCorte, lineaCorte, asaCorte, puntoCorte);
     actualizarPosicionCorte();
   }
 
   function establecerVista(nuevaVista) {
     vista = limitarVista(nuevaVista, vistaBase, limites, maximo);
     redibujar();
+  }
+
+  function asegurarPuntoVisible(x, y) {
+    const margenX = 16 * (vista.xMax - vista.xMin) / anchoTrazado;
+    const margenY = 16 * (vista.yMax - vista.yMin) / altoTrazado;
+    let dx = 0;
+    let dy = 0;
+
+    if (x < vista.xMin + margenX) {
+      dx = x - (vista.xMin + margenX);
+    } else if (x > vista.xMax - margenX) {
+      dx = x - (vista.xMax - margenX);
+    }
+    if (y < vista.yMin + margenY) {
+      dy = y - (vista.yMin + margenY);
+    } else if (y > vista.yMax - margenY) {
+      dy = y - (vista.yMax - margenY);
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      establecerVista(desplazar(vista, dx, dy));
+    }
   }
 
   function acercar(factor, anclaX, anclaY) {
@@ -585,6 +695,7 @@ function construirGrafica(documento, id, medidas, identificador) {
     yEnSvg,
     cambiarCorte,
     establecerVista,
+    asegurarPuntoVisible,
     acercar,
     restablecer,
     obtenerVista: () => ({ ...vista })
@@ -684,14 +795,22 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   let limitesActuales = null;
   let corteActual = 0;
 
-  function actualizarCorte(x) {
+  function actualizarCorte(x, asegurarVisible = false) {
     if (!ultimoEstadoValido || !limitesActuales || !graficaActual) {
       return;
     }
 
-    const posicion = Math.min(limitesActuales[1], Math.max(limitesActuales[0], x));
+    let posicion = Math.min(limitesActuales[1], Math.max(limitesActuales[0], x));
+    deslizadorCorte.value = String(posicion);
+    posicion = Math.min(
+      limitesActuales[1],
+      Math.max(limitesActuales[0], parsearNumero(deslizadorCorte.value))
+    );
     const area = areaSeccion(ultimoEstadoValido.id, posicion, ultimoEstadoValido.medidas);
     graficaActual.cambiarCorte(posicion);
+    if (asegurarVisible) {
+      graficaActual.asegurarPuntoVisible(posicion, area);
+    }
     corteActual = posicion;
     salidaCorte.textContent =
       `x = ${formatearNumero(posicion)} cm → A(x) = ${formatearNumero(area)} cm²`;
@@ -727,7 +846,8 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
       documento,
       estado.id,
       estado.medidas,
-      identificador
+      identificador,
+      actualizarCorte
     );
     limitesActuales = graficaActual.limites;
     contenedorSvg.replaceChildren(controlesVista, graficaActual.svg);
@@ -797,7 +917,7 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   });
 
   deslizadorCorte.addEventListener("input", () => {
-    actualizarCorte(parsearNumero(deslizadorCorte.value));
+    actualizarCorte(parsearNumero(deslizadorCorte.value), true);
   });
 
   actualizar(obtenerEstado());

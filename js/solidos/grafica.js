@@ -1,5 +1,11 @@
 import { solidos } from "./definiciones.js";
 import {
+  acercarEn,
+  desplazar,
+  limitarVista,
+  vistaInicial
+} from "./vista-grafica.js";
+import {
   areaSeccion,
   formatearMarca,
   formatearNumero,
@@ -79,48 +85,46 @@ function crearDescripcion(id, limites, puntos, maximo, volumen) {
       "y valor 0 cm² en los extremos.";
   }
 
-  return `Gráfica de A(x) para ${nombresParaDescripcion[id]}, de x = ${inicio} a x = ${fin} cm. ` +
-    `${descripcionCurva} El área sombreada bajo la curva representa el volumen, ` +
-    `${formatearNumero(volumen)} cm³.`;
+  return `Gráfica de A(x) para ${nombresParaDescripcion[id]}, en el intervalo ` +
+    `[${inicio}, ${fin}] cm. ${descripcionCurva} Fuera de ese intervalo A(x) = 0. ` +
+    `El área sombreada bajo la curva representa el volumen, ${formatearNumero(volumen)} cm³.`;
 }
 
-function construirGrafica(documento, id, medidas, referenciaCorte) {
-  const solido = solidos[id];
-  const puntos = puntosPerfil(id, medidas, 100);
+function crearBotonVista(documento, texto, etiqueta, clase) {
+  const boton = crearElemento(documento, "button", clase, texto);
+  boton.type = "button";
+  boton.setAttribute("aria-label", etiqueta);
+  return boton;
+}
+
+function construirGrafica(documento, id, medidas, identificador) {
+  const puntos = puntosPerfil(id, medidas, 200);
   const limites = limitesSolido(id, medidas);
   const maximo = maximoPerfil(puntos);
   const volumen = volumenSolido(id, medidas);
-  const maximoEjeY = maximo > 0 ? maximo * 1.1 : 1;
-  const dimensionesSvg = { ancho: 420, alto: 300 };
-  const margenesGrafica = {
-    izquierda: 58,
-    superior: 14,
-    derecha: 20,
-    inferior: 54
-  };
+  const vistaBase = vistaInicial(limites, maximo);
+  const dimensionesSvg = { ancho: 420, alto: 360 };
   const areaTrazado = {
-    izquierda: margenesGrafica.izquierda,
-    derecha: dimensionesSvg.ancho - margenesGrafica.derecha,
-    arriba: margenesGrafica.superior,
-    abajo: dimensionesSvg.alto - margenesGrafica.inferior
+    izquierda: 72,
+    derecha: dimensionesSvg.ancho - 20,
+    arriba: 20,
+    abajo: dimensionesSvg.alto - 66
   };
-  const separacionNumeroEjeY = 8;
-  const anchoNumerosEjeY = 34;
-  const centroEjeY = (areaTrazado.arriba + areaTrazado.abajo) / 2;
-  const posicionTituloEjeY =
-    (margenesGrafica.izquierda - separacionNumeroEjeY - anchoNumerosEjeY) / 2;
   const anchoTrazado = areaTrazado.derecha - areaTrazado.izquierda;
   const altoTrazado = areaTrazado.abajo - areaTrazado.arriba;
-  const xEnSvg = (x) =>
-    areaTrazado.izquierda + (x - limites[0]) / (limites[1] - limites[0]) * anchoTrazado;
-  const yEnSvg = (y) => areaTrazado.abajo - y / maximoEjeY * altoTrazado;
-  const ceroX = limites[0] <= 0 && limites[1] >= 0 ? xEnSvg(0) : areaTrazado.izquierda;
-  const ceroY = yEnSvg(0);
-  const marcasX = marcasEje(limites[0], limites[1], 5);
-  const marcasY = marcasEje(0, maximoEjeY, 5);
-  const prefijo = "grafica-perfil";
+  const prefijo = `${identificador}-grafica-perfil`;
   const tituloId = `${prefijo}-titulo`;
   const descripcionId = `${prefijo}-descripcion`;
+  const recorteId = `${prefijo}-recorte`;
+  let vista = { ...vistaBase };
+  let corte = (limites[0] + limites[1]) / 2;
+  let lineaCorte = null;
+  let puntoCorte = null;
+
+  const xEnSvg = (x) =>
+    areaTrazado.izquierda + (x - vista.xMin) / (vista.xMax - vista.xMin) * anchoTrazado;
+  const yEnSvg = (y) =>
+    areaTrazado.abajo - (y - vista.yMin) / (vista.yMax - vista.yMin) * altoTrazado;
   const svg = crearElementoSvg(documento, "svg", {
     viewBox: `0 0 ${dimensionesSvg.ancho} ${dimensionesSvg.alto}`,
     role: "img",
@@ -131,193 +135,459 @@ function construirGrafica(documento, id, medidas, referenciaCorte) {
   tituloSvg.textContent = `Perfil A(x) ${nombresConArticulo[id]}`;
   const descSvg = crearElementoSvg(documento, "desc", { id: descripcionId });
   descSvg.textContent = crearDescripcion(id, limites, puntos, maximo, volumen);
-  svg.append(tituloSvg, descSvg);
-
-  const cuadrilla = crearElementoSvg(documento, "g", {
-    fill: "none",
-    stroke: "#D0D7DE",
-    "stroke-width": 1,
-    "stroke-opacity": 0.7
+  const definiciones = crearElementoSvg(documento, "defs", {});
+  const clipPath = crearElementoSvg(documento, "clipPath", {
+    id: recorteId,
+    "clipPathUnits": "userSpaceOnUse"
   });
-  for (const marca of marcasX) {
-    const x = xEnSvg(marca);
-    cuadrilla.append(crearElementoSvg(documento, "line", {
-      x1: x,
-      y1: areaTrazado.arriba,
-      x2: x,
-      y2: areaTrazado.abajo
-    }));
-  }
-  for (const marca of marcasY) {
-    const y = yEnSvg(marca);
-    cuadrilla.append(crearElementoSvg(documento, "line", {
-      x1: areaTrazado.izquierda,
-      y1: y,
-      x2: areaTrazado.derecha,
-      y2: y
-    }));
-  }
-  svg.append(cuadrilla);
-
-  const poligono = [
-    `${xEnSvg(puntos[0].x)},${ceroY}`,
-    ...puntos.map((punto) => `${xEnSvg(punto.x)},${yEnSvg(punto.y)}`),
-    `${xEnSvg(puntos[puntos.length - 1].x)},${ceroY}`
-  ].join(" ");
-  svg.append(crearElementoSvg(documento, "polygon", {
-    points: poligono,
-    fill: "#FDC82F",
-    "fill-opacity": 0.55,
-    stroke: "#B26A00",
-    "stroke-width": 1.5
+  clipPath.append(crearElementoSvg(documento, "rect", {
+    x: areaTrazado.izquierda,
+    y: areaTrazado.arriba,
+    width: anchoTrazado,
+    height: altoTrazado
   }));
-
-  const ejes = crearElementoSvg(documento, "g", {
-    fill: "none",
-    stroke: "#1B1F24",
-    "stroke-width": 2
+  definiciones.append(clipPath);
+  const trazado = crearElementoSvg(documento, "g", {
+    "clip-path": `url(#${recorteId})`
   });
-  ejes.append(
-    crearElementoSvg(documento, "line", {
-      x1: areaTrazado.izquierda,
-      y1: ceroY,
-      x2: areaTrazado.derecha,
-      y2: ceroY
-    }),
-    crearElementoSvg(documento, "line", {
-      x1: ceroX,
-      y1: areaTrazado.arriba,
-      x2: ceroX,
-      y2: areaTrazado.abajo
-    })
-  );
-  svg.append(ejes);
-
-  const trayectoria = puntos
-    .map((punto) => `${xEnSvg(punto.x)},${yEnSvg(punto.y)}`)
-    .join(" ");
-  svg.append(crearElementoSvg(documento, "polyline", {
-    points: trayectoria,
-    fill: "none",
-    stroke: "#1F4E8C",
-    "stroke-width": 2.5,
-    "stroke-linecap": "round",
-    "stroke-linejoin": "round"
-  }));
-
   const etiquetasEje = crearElementoSvg(documento, "g", {
     class: "grafica-etiquetas-eje",
     fill: "#1B1F24"
   });
-  const marcasXVisibles = [];
-  for (let indice = 0; indice < marcasX.length; indice += 1) {
-    const marca = marcasX[indice];
-    const x = xEnSvg(marca);
-    if (marcasXVisibles.length === 0 ||
-        x - xEnSvg(marcasXVisibles[marcasXVisibles.length - 1]) >= 30) {
-      marcasXVisibles.push(marca);
-    } else if (indice === marcasX.length - 1) {
-      marcasXVisibles[marcasXVisibles.length - 1] = marca;
+  svg.append(tituloSvg, descSvg, definiciones, trazado, etiquetasEje);
+
+  function dentroDeVista(valor, minimo, maximo) {
+    return valor >= minimo && valor <= maximo;
+  }
+
+  function coordenadasSvg(evento) {
+    const matriz = svg.getScreenCTM();
+    if (!matriz) {
+      return null;
     }
+
+    const punto = svg.createSVGPoint();
+    punto.x = evento.clientX;
+    punto.y = evento.clientY;
+    const coordenadas = punto.matrixTransform(matriz.inverse());
+    return { x: coordenadas.x, y: coordenadas.y };
   }
-  const marcas = crearElementoSvg(documento, "g", {
-    fill: "none",
-    stroke: "#1B1F24",
-    "stroke-width": 1.5
-  });
-  for (const marca of marcasX) {
-    const x = xEnSvg(marca);
-    marcas.append(crearElementoSvg(documento, "line", {
-      x1: x,
-      y1: ceroY - 2.5,
-      x2: x,
-      y2: ceroY + 2.5
+
+  function dentroDelTrazado(coordenadas) {
+    return coordenadas &&
+      coordenadas.x >= areaTrazado.izquierda &&
+      coordenadas.x <= areaTrazado.derecha &&
+      coordenadas.y >= areaTrazado.arriba &&
+      coordenadas.y <= areaTrazado.abajo;
+  }
+
+  function datosEnSvg(coordenadas) {
+    return {
+      x: vista.xMin +
+        (coordenadas.x - areaTrazado.izquierda) / anchoTrazado * (vista.xMax - vista.xMin),
+      y: vista.yMax -
+        (coordenadas.y - areaTrazado.arriba) / altoTrazado * (vista.yMax - vista.yMin)
+    };
+  }
+
+  function actualizarPosicionCorte() {
+    if (!lineaCorte || !puntoCorte) {
+      return;
+    }
+
+    const x = xEnSvg(corte);
+    const y = yEnSvg(areaSeccion(id, corte, medidas));
+    lineaCorte.setAttribute("x1", String(x));
+    lineaCorte.setAttribute("x2", String(x));
+    puntoCorte.setAttribute("cx", String(x));
+    puntoCorte.setAttribute("cy", String(y));
+  }
+
+  function redibujar() {
+    trazado.replaceChildren();
+    etiquetasEje.replaceChildren();
+
+    const ejeX = Math.min(vista.xMax, Math.max(vista.xMin, 0));
+    const ejeY = Math.min(vista.yMax, Math.max(vista.yMin, 0));
+    const ceroX = xEnSvg(ejeX);
+    const ceroY = yEnSvg(ejeY);
+    const marcasX = marcasEje(vista.xMin, vista.xMax, 5);
+    const marcasY = marcasEje(vista.yMin, vista.yMax, 5);
+
+    const cuadrilla = crearElementoSvg(documento, "g", {
+      fill: "none",
+      stroke: "#D0D7DE",
+      "stroke-width": 1,
+      "stroke-opacity": 0.7
+    });
+    for (const marca of marcasX) {
+      const x = xEnSvg(marca);
+      cuadrilla.append(crearElementoSvg(documento, "line", {
+        x1: x,
+        y1: areaTrazado.arriba,
+        x2: x,
+        y2: areaTrazado.abajo
+      }));
+    }
+    for (const marca of marcasY) {
+      const y = yEnSvg(marca);
+      cuadrilla.append(crearElementoSvg(documento, "line", {
+        x1: areaTrazado.izquierda,
+        y1: y,
+        x2: areaTrazado.derecha,
+        y2: y
+      }));
+    }
+    trazado.append(cuadrilla);
+
+    const ejes = crearElementoSvg(documento, "g", {
+      fill: "none",
+      stroke: "#1B1F24",
+      "stroke-width": 2
+    });
+    ejes.append(
+      crearElementoSvg(documento, "line", {
+        x1: areaTrazado.izquierda,
+        y1: ceroY,
+        x2: areaTrazado.derecha,
+        y2: ceroY
+      }),
+      crearElementoSvg(documento, "line", {
+        x1: ceroX,
+        y1: areaTrazado.arriba,
+        x2: ceroX,
+        y2: areaTrazado.abajo
+      })
+    );
+    trazado.append(ejes);
+
+    const tramosExteriores = [];
+    if (vista.xMin < limites[0]) {
+      tramosExteriores.push({
+        inicio: vista.xMin,
+        fin: Math.min(limites[0], vista.xMax)
+      });
+    }
+    if (vista.xMax > limites[1]) {
+      tramosExteriores.push({
+        inicio: Math.max(limites[1], vista.xMin),
+        fin: vista.xMax
+      });
+    }
+    const fueraDelPerfil = crearElementoSvg(documento, "g", {
+      fill: "none",
+      stroke: "#6C757D",
+      "stroke-width": 2,
+      "stroke-dasharray": "6 5"
+    });
+    for (const tramo of tramosExteriores) {
+      fueraDelPerfil.append(crearElementoSvg(documento, "line", {
+        x1: xEnSvg(tramo.inicio),
+        y1: yEnSvg(0),
+        x2: xEnSvg(tramo.fin),
+        y2: yEnSvg(0)
+      }));
+    }
+    trazado.append(fueraDelPerfil);
+
+    const area = [
+      `${xEnSvg(puntos[0].x)},${yEnSvg(0)}`,
+      ...puntos.map((punto) => `${xEnSvg(punto.x)},${yEnSvg(punto.y)}`),
+      `${xEnSvg(puntos[puntos.length - 1].x)},${yEnSvg(0)}`
+    ].join(" ");
+    trazado.append(crearElementoSvg(documento, "polygon", {
+      points: area,
+      fill: "#B3261E",
+      "fill-opacity": 0.3,
+      stroke: "#B3261E",
+      "stroke-width": 1.5
     }));
-  }
-  for (const marca of marcasY) {
-    const y = yEnSvg(marca);
-    marcas.append(crearElementoSvg(documento, "line", {
-      x1: ceroX - 2.5,
-      y1: y,
-      x2: ceroX + 2.5,
-      y2: y
+
+    const trayectoria = puntos
+      .map((punto) => `${xEnSvg(punto.x)},${yEnSvg(punto.y)}`)
+      .join(" ");
+    trazado.append(crearElementoSvg(documento, "polyline", {
+      points: trayectoria,
+      fill: "none",
+      stroke: "#1F4E8C",
+      "stroke-width": 2.5,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
     }));
-  }
-  etiquetasEje.append(marcas);
-  for (const marca of marcasXVisibles) {
-    const x = xEnSvg(marca);
+
+    const marcas = crearElementoSvg(documento, "g", {
+      fill: "none",
+      stroke: "#1B1F24",
+      "stroke-width": 1.5
+    });
+    for (const marca of marcasX) {
+      const x = xEnSvg(marca);
+      marcas.append(crearElementoSvg(documento, "line", {
+        x1: x,
+        y1: ceroY - 2.5,
+        x2: x,
+        y2: ceroY + 2.5
+      }));
+    }
+    for (const marca of marcasY) {
+      const y = yEnSvg(marca);
+      marcas.append(crearElementoSvg(documento, "line", {
+        x1: ceroX - 2.5,
+        y1: y,
+        x2: ceroX + 2.5,
+        y2: y
+      }));
+    }
+    trazado.append(marcas);
+
+    const marcasXVisibles = [];
+    for (let indice = 0; indice < marcasX.length; indice += 1) {
+      const marca = marcasX[indice];
+      const x = xEnSvg(marca);
+      if (marcasXVisibles.length === 0 ||
+          x - xEnSvg(marcasXVisibles[marcasXVisibles.length - 1]) >= 30) {
+        marcasXVisibles.push(marca);
+      } else if (indice === marcasX.length - 1) {
+        marcasXVisibles[marcasXVisibles.length - 1] = marca;
+      }
+    }
+    for (const marca of marcasXVisibles) {
+      agregarTexto(
+        documento,
+        etiquetasEje,
+        xEnSvg(marca),
+        areaTrazado.abajo + 18,
+        formatearMarca(marca),
+        "grafica-numero-eje",
+        "middle"
+      );
+    }
+    for (const marca of marcasY) {
+      agregarTexto(
+        documento,
+        etiquetasEje,
+        areaTrazado.izquierda - 8,
+        yEnSvg(marca) + 5,
+        formatearMarca(marca),
+        "grafica-numero-eje",
+        "end"
+      );
+    }
     agregarTexto(
       documento,
       etiquetasEje,
-      x,
-      areaTrazado.abajo + margenesGrafica.inferior * 0.4,
-      formatearMarca(marca),
-      "grafica-numero-eje",
-      "middle"
+      (areaTrazado.izquierda + areaTrazado.derecha) / 2,
+      dimensionesSvg.alto - 12,
+      "x (cm)",
+      "grafica-titulo-eje"
     );
-  }
-  for (const marca of marcasY) {
-    agregarTexto(
+    const centroEjeY = (areaTrazado.arriba + areaTrazado.abajo) / 2;
+    const posicionTituloEjeY = 18;
+    const tituloEjeY = agregarTexto(
       documento,
       etiquetasEje,
-      areaTrazado.izquierda - separacionNumeroEjeY,
-      yEnSvg(marca) + 5,
-      formatearMarca(marca),
-      "grafica-numero-eje",
-      "end"
+      posicionTituloEjeY,
+      centroEjeY,
+      "A(x) (cm²)",
+      "grafica-titulo-eje"
     );
+    tituloEjeY.setAttribute(
+      "transform",
+      `rotate(-90 ${posicionTituloEjeY} ${centroEjeY})`
+    );
+
+    const lineasLimite = crearElementoSvg(documento, "g", {
+      fill: "none",
+      stroke: "#6C757D",
+      "stroke-width": 1,
+      "stroke-dasharray": "4 5"
+    });
+    for (const limite of limites) {
+      if (!dentroDeVista(limite, vista.xMin, vista.xMax)) {
+        continue;
+      }
+      const x = xEnSvg(limite);
+      lineasLimite.append(crearElementoSvg(documento, "line", {
+        x1: x,
+        y1: areaTrazado.arriba,
+        x2: x,
+        y2: areaTrazado.abajo
+      }));
+    }
+    trazado.append(lineasLimite);
+
+    const ejeYCercaDelBorde =
+      ceroY < areaTrazado.abajo - 34 || ceroY > areaTrazado.abajo - 10;
+    const yEtiquetaLimite = ejeYCercaDelBorde
+      ? areaTrazado.arriba + 18
+      : ceroY - 10;
+    if (dentroDeVista(limites[0], vista.xMin, vista.xMax)) {
+      agregarTexto(
+        documento,
+        trazado,
+        xEnSvg(limites[0]) + 4,
+        yEtiquetaLimite,
+        `a = ${formatearMarca(limites[0])}`,
+        "grafica-etiqueta-intervalo",
+        "start"
+      );
+    }
+    if (dentroDeVista(limites[1], vista.xMin, vista.xMax)) {
+      agregarTexto(
+        documento,
+        trazado,
+        xEnSvg(limites[1]) - 4,
+        yEtiquetaLimite,
+        `b = ${formatearMarca(limites[1])}`,
+        "grafica-etiqueta-intervalo",
+        "end"
+      );
+    }
+
+    if (dentroDeVista(0, vista.yMin, vista.yMax)) {
+      const tramoParaEtiqueta = tramosExteriores.find(
+        (tramo) => (tramo.fin - tramo.inicio) / (vista.xMax - vista.xMin) *
+          anchoTrazado >= 180
+      );
+      if (tramoParaEtiqueta) {
+        const x = xEnSvg((tramoParaEtiqueta.inicio + tramoParaEtiqueta.fin) / 2);
+        agregarTexto(
+          documento,
+          trazado,
+          x,
+          yEnSvg(0) - 8,
+          "fuera del sólido: A(x) = 0",
+          "grafica-etiqueta-fuera",
+          "middle"
+        );
+      }
+    }
+
+    const puntoEtiqueta = puntos[Math.floor(puntos.length * 0.68)];
+    agregarTexto(
+      documento,
+      trazado,
+      xEnSvg(puntoEtiqueta.x) + 7,
+      yEnSvg(puntoEtiqueta.y) - 9,
+      "A(x)",
+      "grafica-etiqueta-curva",
+      "start"
+    );
+
+    lineaCorte = crearElementoSvg(documento, "line", {
+      y1: areaTrazado.arriba,
+      y2: areaTrazado.abajo,
+      stroke: "#B26A00",
+      "stroke-width": 2,
+      "stroke-dasharray": "5 5",
+      class: "grafica-linea-corte"
+    });
+    puntoCorte = crearElementoSvg(documento, "circle", {
+      r: 5.5,
+      fill: "#1F4E8C",
+      stroke: "#FFFFFF",
+      "stroke-width": 2,
+      class: "grafica-punto-corte"
+    });
+    trazado.append(lineaCorte, puntoCorte);
+    actualizarPosicionCorte();
   }
-  agregarTexto(
-    documento,
-    etiquetasEje,
-    (areaTrazado.izquierda + areaTrazado.derecha) / 2,
-    areaTrazado.abajo + margenesGrafica.inferior * 0.85,
-    "x (cm)",
-    "grafica-titulo-eje"
-  );
 
-  const tituloEjeY = agregarTexto(
-    documento,
-    etiquetasEje,
-    posicionTituloEjeY,
-    centroEjeY,
-    "A(x) (cm²)",
-    "grafica-titulo-eje"
-  );
-  tituloEjeY.setAttribute(
-    "transform",
-    `rotate(-90 ${posicionTituloEjeY} ${centroEjeY})`
-  );
-  svg.append(etiquetasEje);
+  function establecerVista(nuevaVista) {
+    vista = limitarVista(nuevaVista, vistaBase, limites, maximo);
+    redibujar();
+  }
 
-  const lineaCorte = crearElementoSvg(documento, "line", {
-    y1: areaTrazado.arriba,
-    y2: areaTrazado.abajo,
-    stroke: "#B26A00",
-    "stroke-width": 2,
-    "stroke-dasharray": "5 5",
-    class: "grafica-linea-corte"
+  function acercar(factor, anclaX, anclaY) {
+    establecerVista(acercarEn(vista, factor, anclaX, anclaY));
+  }
+
+  function restablecer() {
+    vista = limitarVista(vistaBase, vistaBase, limites, maximo);
+    redibujar();
+  }
+
+  function cambiarCorte(nuevaPosicion) {
+    corte = nuevaPosicion;
+    actualizarPosicionCorte();
+  }
+
+  svg.addEventListener("wheel", (evento) => {
+    const coordenadas = coordenadasSvg(evento);
+    if (!dentroDelTrazado(coordenadas) || evento.deltaY === 0) {
+      return;
+    }
+    evento.preventDefault();
+    const ancla = datosEnSvg(coordenadas);
+    acercar(evento.deltaY < 0 ? 0.85 : 1.15, ancla.x, ancla.y);
+  }, { passive: false });
+
+  let arrastre = null;
+  svg.addEventListener("pointerdown", (evento) => {
+    if (evento.button !== 0) {
+      return;
+    }
+    const coordenadas = coordenadasSvg(evento);
+    if (!dentroDelTrazado(coordenadas)) {
+      return;
+    }
+    arrastre = {
+      id: evento.pointerId,
+      x: coordenadas.x,
+      y: coordenadas.y,
+      vista: { ...vista }
+    };
+    if (typeof svg.setPointerCapture === "function") {
+      svg.setPointerCapture(evento.pointerId);
+    }
+    svg.classList.add("grafica-arrastrando");
+    evento.preventDefault();
   });
-  const puntoCorte = crearElementoSvg(documento, "circle", {
-    r: 5.5,
-    fill: "#1F4E8C",
-    stroke: "#FFFFFF",
-    "stroke-width": 2,
-    class: "grafica-punto-corte"
+  svg.addEventListener("pointermove", (evento) => {
+    if (!arrastre || evento.pointerId !== arrastre.id) {
+      return;
+    }
+    const coordenadas = coordenadasSvg(evento);
+    if (!coordenadas) {
+      return;
+    }
+    const dx = (arrastre.x - coordenadas.x) / anchoTrazado *
+      (arrastre.vista.xMax - arrastre.vista.xMin);
+    const dy = (coordenadas.y - arrastre.y) / altoTrazado *
+      (arrastre.vista.yMax - arrastre.vista.yMin);
+    establecerVista(desplazar(arrastre.vista, dx, dy));
   });
-  svg.append(lineaCorte, puntoCorte);
+  function terminarArrastre(evento) {
+    if (!arrastre || evento.pointerId !== arrastre.id) {
+      return;
+    }
+    if (typeof svg.hasPointerCapture === "function" &&
+        svg.hasPointerCapture(evento.pointerId) &&
+        typeof svg.releasePointerCapture === "function") {
+      svg.releasePointerCapture(evento.pointerId);
+    }
+    arrastre = null;
+    svg.classList.remove("grafica-arrastrando");
+  }
+  svg.addEventListener("pointerup", terminarArrastre);
+  svg.addEventListener("pointercancel", terminarArrastre);
+  svg.addEventListener("dblclick", (evento) => {
+    evento.preventDefault();
+    restablecer();
+  });
 
-  referenciaCorte.linea = lineaCorte;
-  referenciaCorte.punto = puntoCorte;
-
-  const corteInicial = (limites[0] + limites[1]) / 2;
-  const corte = Math.min(limites[1], Math.max(limites[0], corteInicial));
+  redibujar();
   return {
     svg,
     limites,
-    corte,
+    vistaBase,
     xEnSvg,
-    yEnSvg
+    yEnSvg,
+    cambiarCorte,
+    establecerVista,
+    acercar,
+    restablecer,
+    obtenerVista: () => ({ ...vista })
   };
 }
 
@@ -353,6 +623,23 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   mensaje.hidden = true;
 
   const contenedorSvg = crearElemento(documento, "div", "contenedor-grafica-svg");
+  contenedorSvg.tabIndex = 0;
+  contenedorSvg.setAttribute("role", "group");
+  contenedorSvg.setAttribute("aria-label", "Gráfica interactiva del perfil A(x)");
+
+  const controlesVista = crearElemento(documento, "div", "controles-vista-grafica");
+  controlesVista.setAttribute("role", "group");
+  controlesVista.setAttribute("aria-label", "Controles de la gráfica");
+  const botonAcercar = crearBotonVista(documento, "+", "Acercar", "boton-vista-grafica");
+  const botonAlejar = crearBotonVista(documento, "−", "Alejar", "boton-vista-grafica");
+  const botonRestablecer = crearBotonVista(
+    documento,
+    "⌂",
+    "Restablecer vista",
+    "boton-vista-grafica"
+  );
+  controlesVista.append(botonAcercar, botonAlejar, botonRestablecer);
+
   const leyenda = crearElemento(documento, "ul", "leyenda-grafica");
   leyenda.setAttribute("aria-hidden", "false");
   const elementosLeyenda = [
@@ -393,27 +680,19 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
   );
 
   let ultimoEstadoValido = null;
-  let referenciasCorte = {
-    linea: null,
-    punto: null
-  };
+  let graficaActual = null;
   let limitesActuales = null;
+  let corteActual = 0;
 
   function actualizarCorte(x) {
-    if (!ultimoEstadoValido || !limitesActuales ||
-        !referenciasCorte.linea || !referenciasCorte.punto) {
+    if (!ultimoEstadoValido || !limitesActuales || !graficaActual) {
       return;
     }
 
     const posicion = Math.min(limitesActuales[1], Math.max(limitesActuales[0], x));
     const area = areaSeccion(ultimoEstadoValido.id, posicion, ultimoEstadoValido.medidas);
-    const coordenadaX = referenciasCorte.xEnSvg(posicion);
-    const coordenadaY = referenciasCorte.yEnSvg(area);
-    referenciasCorte.linea.setAttribute("x1", String(coordenadaX));
-    referenciasCorte.linea.setAttribute("x2", String(coordenadaX));
-    referenciasCorte.punto.setAttribute("cx", String(coordenadaX));
-    referenciasCorte.punto.setAttribute("cy", String(coordenadaY));
-
+    graficaActual.cambiarCorte(posicion);
+    corteActual = posicion;
     salidaCorte.textContent =
       `x = ${formatearNumero(posicion)} cm → A(x) = ${formatearNumero(area)} cm²`;
   }
@@ -443,30 +722,79 @@ export function iniciarGrafica(raiz, panel, obtenerEstado) {
 
     const complementoNombre = nombresConArticulo[estado.id];
     titulo.textContent = `Perfil A(x) ${complementoNombre}`;
-    const referenciasNuevas = {
-      linea: null,
-      punto: null
-    };
-    const grafica = construirGrafica(
+    const identificador = (raiz.id || "app-solidos").replace(/[^a-zA-Z0-9_-]/g, "-");
+    graficaActual = construirGrafica(
       documento,
       estado.id,
       estado.medidas,
-      referenciasNuevas
+      identificador
     );
-    referenciasCorte = { ...referenciasNuevas, xEnSvg: grafica.xEnSvg, yEnSvg: grafica.yEnSvg };
-    limitesActuales = grafica.limites;
-    contenedorSvg.replaceChildren(grafica.svg);
+    limitesActuales = graficaActual.limites;
+    contenedorSvg.replaceChildren(controlesVista, graficaActual.svg);
 
     const volumen = volumenSolido(estado.id, estado.medidas);
     resumen.textContent =
       `V = área bajo la curva = ${formatearNumero(volumen)} cm³`;
     notaPerfil.textContent = solidos[estado.id].notaPerfil;
-    deslizadorCorte.min = String(grafica.limites[0]);
-    deslizadorCorte.max = String(grafica.limites[1]);
-    deslizadorCorte.step = String((grafica.limites[1] - grafica.limites[0]) / 200);
-    deslizadorCorte.value = String(grafica.corte);
+    deslizadorCorte.min = String(graficaActual.limites[0]);
+    deslizadorCorte.max = String(graficaActual.limites[1]);
+    deslizadorCorte.step =
+      String((graficaActual.limites[1] - graficaActual.limites[0]) / 200);
+    corteActual = (graficaActual.limites[0] + graficaActual.limites[1]) / 2;
+    deslizadorCorte.value = String(corteActual);
     actualizarCorte(parsearNumero(deslizadorCorte.value));
   }
+
+  function acercarDesdeCentro(factor) {
+    if (!graficaActual) {
+      return;
+    }
+    const vista = graficaActual.obtenerVista();
+    graficaActual.acercar(
+      factor,
+      (vista.xMin + vista.xMax) / 2,
+      (vista.yMin + vista.yMax) / 2
+    );
+    actualizarCorte(corteActual);
+  }
+
+  botonAcercar.addEventListener("click", () => acercarDesdeCentro(0.8));
+  botonAlejar.addEventListener("click", () => acercarDesdeCentro(1.25));
+  botonRestablecer.addEventListener("click", () => {
+    if (graficaActual) {
+      graficaActual.restablecer();
+      actualizarCorte(corteActual);
+    }
+  });
+
+  contenedorSvg.addEventListener("keydown", (evento) => {
+    if (evento.target !== contenedorSvg || !graficaActual) {
+      return;
+    }
+    const vista = graficaActual.obtenerVista();
+    const ancho = vista.xMax - vista.xMin;
+    const alto = vista.yMax - vista.yMin;
+    if (evento.key === "ArrowLeft") {
+      graficaActual.establecerVista(desplazar(vista, -ancho * 0.1, 0));
+    } else if (evento.key === "ArrowRight") {
+      graficaActual.establecerVista(desplazar(vista, ancho * 0.1, 0));
+    } else if (evento.key === "ArrowUp") {
+      graficaActual.establecerVista(desplazar(vista, 0, alto * 0.1));
+    } else if (evento.key === "ArrowDown") {
+      graficaActual.establecerVista(desplazar(vista, 0, -alto * 0.1));
+    } else if (evento.key === "+" || evento.key === "=") {
+      acercarDesdeCentro(0.8);
+    } else if (evento.key === "-") {
+      acercarDesdeCentro(1.25);
+    } else if (evento.key === "0") {
+      graficaActual.restablecer();
+      actualizarCorte(corteActual);
+    } else {
+      return;
+    }
+    evento.preventDefault();
+    actualizarCorte(corteActual);
+  });
 
   deslizadorCorte.addEventListener("input", () => {
     actualizarCorte(parsearNumero(deslizadorCorte.value));

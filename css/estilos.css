@@ -713,8 +713,8 @@ button:focus-visible {
 .muestra-area {
   width: 14px;
   height: 14px;
-  border: 1.5px solid #B38A00;
-  background: rgba(253, 200, 47, 0.55);
+  border: 1.5px solid #B3261E;
+  background: rgba(179, 38, 30, 0.30);
 }
 
 .muestra-curva {
@@ -2481,3 +2481,64 @@ button,
 }
 
 /***** ===== FIN DEL TEMA VISUAL ===== */
+
+/* Controles y etiquetas de la vista interactiva del perfil A(x). */
+.controles-vista-grafica {
+  display: flex;
+  max-width: 680px;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 auto 8px;
+}
+
+.boton-vista-grafica {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1.5px solid #1F4E8C;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #1F4E8C;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  transition: none;
+  cursor: pointer;
+}
+
+.boton-vista-grafica:hover,
+.boton-vista-grafica:focus-visible {
+  background: #1F4E8C;
+  color: #FFFFFF;
+}
+
+.boton-vista-grafica:focus-visible {
+  outline: 3px solid #1F4E8C;
+  outline-offset: 3px;
+}
+
+.grafica-perfil-svg {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.grafica-perfil-svg.grafica-arrastrando {
+  cursor: grabbing;
+}
+
+.contenedor-grafica-svg:focus-visible {
+  outline: 3px solid #1F4E8C;
+  outline-offset: 3px;
+}
+
+.grafica-etiqueta-intervalo,
+.grafica-etiqueta-fuera {
+  fill: #4A5560;
+  font-size: 13px;
+}
+
+.grafica-etiqueta-curva {
+  fill: #1F4E8C;
+  font-size: 13px;
+  font-weight: 700;
+}

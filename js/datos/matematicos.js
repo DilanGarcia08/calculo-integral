@@ -1,6 +1,7 @@
 export const matematicos = [
   {
     id: "eudoxo",
+    enlace: "https://es.wikipedia.org/wiki/Eudoxo_de_Cnido",
     nombre: "Eudoxo de Cnido",
     fechas: "c. 408 – 355 a.C.",
     imagen: "img/matematicos/eudoxo.jpg",
@@ -14,6 +15,7 @@ export const matematicos = [
   },
   {
     id: "arquimedes",
+    enlace: "https://es.wikipedia.org/wiki/Arqu%C3%ADmedes",
     nombre: "Arquímedes de Siracusa",
     fechas: "287 – 212 a.C.",
     imagen: "img/matematicos/arquimedes.jpg",
@@ -27,6 +29,7 @@ export const matematicos = [
   },
   {
     id: "cavalieri",
+    enlace: "https://es.wikipedia.org/wiki/Bonaventura_Cavalieri",
     nombre: "Bonaventura Cavalieri",
     fechas: "1598 – 1647",
     imagen: "img/matematicos/cavalieri.jpg",
@@ -40,8 +43,9 @@ export const matematicos = [
   },
   {
     id: "fermat",
+    enlace: "https://es.wikipedia.org/wiki/Pierre_de_Fermat",
     nombre: "Pierre de Fermat",
-    fechas: "1607 – 1665",
+    fechas: "1601 – 1665",
     imagen: "img/matematicos/fermat.jpg",
     ancho: 1080,
     alto: 1293,
@@ -53,6 +57,7 @@ export const matematicos = [
   },
   {
     id: "barrow",
+    enlace: "https://es.wikipedia.org/wiki/Isaac_Barrow",
     nombre: "Isaac Barrow",
     fechas: "1630 – 1677",
     imagen: "img/matematicos/barrow.jpg",
@@ -66,6 +71,7 @@ export const matematicos = [
   },
   {
     id: "newton",
+    enlace: "https://es.wikipedia.org/wiki/Isaac_Newton",
     nombre: "Isaac Newton",
     fechas: "1642 – 1727",
     imagen: "img/matematicos/newton.jpg",
@@ -80,6 +86,7 @@ export const matematicos = [
   },
   {
     id: "leibniz",
+    enlace: "https://es.wikipedia.org/wiki/Gottfried_Leibniz",
     nombre: "Gottfried Wilhelm Leibniz",
     fechas: "1646 – 1716",
     imagen: "img/matematicos/leibniz.jpg",
@@ -93,6 +100,7 @@ export const matematicos = [
   },
   {
     id: "euler",
+    enlace: "https://es.wikipedia.org/wiki/Leonhard_Euler",
     nombre: "Leonhard Euler",
     fechas: "1707 – 1783",
     imagen: "img/matematicos/euler.jpg",
@@ -106,6 +114,7 @@ export const matematicos = [
   },
   {
     id: "cauchy",
+    enlace: "https://es.wikipedia.org/wiki/Augustin_Louis_Cauchy",
     nombre: "Augustin-Louis Cauchy",
     fechas: "1789 – 1857",
     imagen: "img/matematicos/cauchy.jpg",
@@ -119,6 +128,7 @@ export const matematicos = [
   },
   {
     id: "riemann",
+    enlace: "https://es.wikipedia.org/wiki/Bernhard_Riemann",
     nombre: "Bernhard Riemann",
     fechas: "1826 – 1866",
     imagen: "img/matematicos/riemann.jpg",
@@ -132,6 +142,7 @@ export const matematicos = [
   },
   {
     id: "lebesgue",
+    enlace: "https://es.wikipedia.org/wiki/Henri_L%C3%A9on_Lebesgue",
     nombre: "Henri Lebesgue",
     fechas: "1875 – 1941",
     imagen: "img/matematicos/lebesgue.jpg",

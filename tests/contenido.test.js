@@ -147,3 +147,20 @@ test("partirCursivas separa texto normal, cursiva y asteriscos sin pareja", () =
     { texto: "a * b", cursiva: false }
   ]);
 });
+
+test("los once matemáticos tienen enlaces válidos a Wikipedia", () => {
+  assert.equal(matematicos.length, 11);
+  for (const matematico of matematicos) {
+    assert.equal(typeof matematico.enlace, "string");
+    assert.ok(matematico.enlace.trim().length > 0, `enlace vacío en ${matematico.id}`);
+    assert.match(
+      matematico.enlace,
+      /^https:\/\/es\.wikipedia\.org\/wiki\/\S+$/,
+      `enlace inválido en ${matematico.id}`
+    );
+  }
+});
+
+test("los enlaces de los once matemáticos son distintos", () => {
+  assert.equal(new Set(matematicos.map(({ enlace }) => enlace)).size, 11);
+});

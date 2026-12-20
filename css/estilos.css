@@ -2419,4 +2419,65 @@ button,
   }
 }
 
+.tarjeta-matematico {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-enlace {
+  margin-top: auto;
+  padding-block: 14px;
+  border-top: 1px solid var(--color-bordes);
+}
+
+.tarjeta-enlace a {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-primario);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--color-primario);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.tarjeta-enlace a:hover,
+.tarjeta-enlace a:focus-visible {
+  background: var(--color-primario);
+  color: #FFFFFF;
+}
+
+.tarjeta-enlace a:focus-visible {
+  outline: 3px solid var(--color-amarillo);
+  outline-offset: 2px;
+}
+
+.tarjeta-enlace a > [aria-hidden="true"] {
+  flex: 0 0 auto;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tarjeta-enlace a {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+}
+
 /***** ===== FIN DEL TEMA VISUAL ===== */

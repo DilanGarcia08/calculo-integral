@@ -57,6 +57,25 @@ function crearTarjeta(documento, matematico) {
   agregarTextoConCursivas(aporte, matematico.aporte);
 
   tarjeta.append(figura, nombre, fechas, biografia, aporte);
+  if (typeof matematico.enlace === "string" && matematico.enlace.trim()) {
+    const pie = crearElemento(documento, "div", "tarjeta-enlace");
+    const enlace = crearElemento(documento, "a", "", "Más información en Wikipedia");
+    enlace.href = matematico.enlace.trim();
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+
+    const icono = crearElemento(documento, "span", "", "↗");
+    icono.setAttribute("aria-hidden", "true");
+    const textoAccesible = crearElemento(
+      documento,
+      "span",
+      "solo-lectores",
+      ` sobre ${matematico.nombre} (se abre en una pestaña nueva)`
+    );
+    enlace.append(icono, textoAccesible);
+    pie.append(enlace);
+    tarjeta.append(pie);
+  }
   return tarjeta;
 }
 
